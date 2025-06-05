@@ -1,0 +1,538 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Bringing a Baremetal System to Life - Rust for Embedded Systems</title>
+
+
+        <!-- Custom HTML head -->
+        
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+        <link rel="stylesheet" href="css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/pagetoc.css">
+
+    </head>
+    <body class="sidebar-visible no-js">
+    <div id="body-container">
+        <!-- Provide site root to javascript -->
+        <script>
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
+        </script>
+
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            var theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            var html = document.querySelector('html');
+            html.classList.remove('light')
+            html.classList.add(theme);
+            var body = document.querySelector('body');
+            body.classList.remove('no-js')
+            body.classList.add('js');
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            var body = document.querySelector('body');
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            body.classList.remove('sidebar-visible');
+            body.classList.add("sidebar-" + sidebar);
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <div class="sidebar-scrollbox">
+                <ol class="chapter"><li class="chapter-item expanded "><a href="01_tool-chains.html"><strong aria-hidden="true">1.</strong> Tool Chains</a></li><li class="chapter-item expanded "><a href="02_project-configuration-and-hardware-platforms.html"><strong aria-hidden="true">2.</strong> Project Configuration and Hardware Platforms</a></li><li class="chapter-item expanded "><a href="03_embedded-software-development.html"><strong aria-hidden="true">3.</strong> Embedded Software Development</a></li><li class="chapter-item expanded "><a href="04_debugging-rust-code.html"><strong aria-hidden="true">4.</strong> Debugging Rust Code</a></li><li class="chapter-item expanded "><a href="05_mixing-rust-with-c.html"><strong aria-hidden="true">5.</strong> Mixing Rust with C</a></li><li class="chapter-item expanded "><a href="06_memory-management.html"><strong aria-hidden="true">6.</strong> Memory Management</a></li><li class="chapter-item expanded "><a href="07_bringing-a-baremetal-system-to-life.html" class="active"><strong aria-hidden="true">7.</strong> Bringing a Baremetal System to Life</a></li><li class="chapter-item expanded "><a href="08_rust-compiler-and-linker-optimisations.html"><strong aria-hidden="true">8.</strong> Rust Compiler and Linker Optimisations</a></li><li class="chapter-item expanded "><a href="09_concurrency-and-executors.html"><strong aria-hidden="true">9.</strong> Concurrency and Executors</a></li></ol>
+            </div>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <!-- Track and set sidebar scroll position -->
+        <script>
+            var sidebarScrollbox = document.querySelector('#sidebar .sidebar-scrollbox');
+            sidebarScrollbox.addEventListener('click', function(e) {
+                if (e.target.tagName === 'A') {
+                    sessionStorage.setItem('sidebar-scroll', sidebarScrollbox.scrollTop);
+                }
+            }, { passive: true });
+            var sidebarScrollTop = sessionStorage.getItem('sidebar-scroll');
+            sessionStorage.removeItem('sidebar-scroll');
+            if (sidebarScrollTop) {
+                // preserve sidebar scroll position when navigating via links within sidebar
+                sidebarScrollbox.scrollTop = sidebarScrollTop;
+            } else {
+                // scroll sidebar to current active section when navigating via "next/previous chapter" buttons
+                var activeSection = document.querySelector('#sidebar .active');
+                if (activeSection) {
+                    activeSection.scrollIntoView({ block: 'center' });
+                }
+            }
+        </script>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Rust for Embedded Systems</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <div class="content-wrap">
+                            <h1 id="bringing-a-baremetal-system-to-life"><a class="header" href="#bringing-a-baremetal-system-to-life">Bringing a Baremetal System to Life</a></h1>
+<h2 id="part-1-creating-a-vector-table"><a class="header" href="#part-1-creating-a-vector-table">Part 1: Creating a vector table</a></h2>
+<h3 id="aims"><a class="header" href="#aims">Aims</a></h3>
+<p>We are going to explore the creation of our own run-time, starting with the vector table and the reset handler.</p>
+<h3 id="background"><a class="header" href="#background">Background</a></h3>
+<p>All processors need a minimum of configuration before they can execute code. Similarly, any high level language needs an initialisation this code can be executed.  This run-time is responsible for initialising the hardware, setting up the stack, and calling the main function.</p>
+<h3 id="actions"><a class="header" href="#actions">Actions</a></h3>
+<h4 id="11-static-variables-initialisation"><a class="header" href="#11-static-variables-initialisation">1.1 Static variables' initialisation</a></h4>
+<p>Rust uses static variables (mutable or not) to create global variables. Depending on their initialisation, these static variable will be placed by the linker in one of two standard memory region, namely: .data or .bss.</p>
+<p>These static variables need to be moved from the flash region into a RAM region before being initialised to a specific value or zeroed out.</p>
+<ul>
+<li>Open the <code>/src/main.rs</code> file</li>
+<li>Search for the reset function and examine the code</li>
+</ul>
+<p>This looks probably much more complex than it needs to be. In essence, we are doing two things. First we are performing a memory copy operation to move the data from flash to RAM. Second we are zeroing out the .bss section.</p>
+<p><em>Note</em>: This is one of many ways of doing this. You may find simpler code in specialised crates.</p>
+<p><em>Note</em>: You can see how at the very end of the reset handler we are calling the main function.</p>
+<h4 id="12-the-vector-table-for-the-internal-exceptions"><a class="header" href="#12-the-vector-table-for-the-internal-exceptions">1.2 The vector table for the internal exceptions</a></h4>
+<p>With Arm Cortex-M we differentiate internal exceptions from external interrupts for practical reasons. We will see how the internal vector table and its exception handlers are implemented. Before you will be asked to create the external interrupts part.</p>
+<ul>
+<li>Search for the EXCEPTIONS static variable</li>
+</ul>
+<p>You can see that this variable is composed of an array of <code>Vector</code> unions. Each array entry contains a pointer to the exception handler or a null value (for unused interrupts).</p>
+<p>As a first entry of this Rust array, you can find the reset function being used. This, in effect, refers to the second entry of a Cortex-M vector table (the first entry is always the main stack  pointer value). The next entry is for the NMI handler and so on.</p>
+<p>You should also notice that not all entries are used inside this array, These entries and their number, are specific to individual Cortex-M architectures. For instance, v6M processors have less than this, whilst v8-M processors have more.</p>
+<p>Below the table you will see the "dummy" implementation of the various internal exception handlers. The <code>unsafe extern "C"</code> declaration ensures that these function follow the Arm ABI rules required for Cortex-M handler functions.</p>
+<h4 id="13-providing-a-table-for-the-external-exceptions"><a class="header" href="#13-providing-a-table-for-the-external-exceptions">1.3 Providing a table for the external exceptions</a></h4>
+<p>We should now have a good grasp of how to implement a vector table and its associated handlers. However, until now we have focused on internal exceptions. We will now finalise this process by providing the code for the external interrupt sources.</p>
+<p>The STM32F103C8 micro-controller has 68 external interrupt sources. For instance, according the the STM32F103xx reference manual (RM0008), the USART1 is connected to IRQ[37] of the interrupt controller (NVIC), whilst TIM2 is connected to IRQ[28].</p>
+<ul>
+<li>
+<p>At the end of the list of the existing exception handler functions, add a new <code>default_handler()</code> function. This function will be called when an interrupt is triggered that has no associated handler. Inside this function simply create an infinite loop.</p>
+</li>
+<li>
+<p>You will now need to add a new definition for a static variable INTERRUPT of 68 entries used for the external interrupt sources. Each of these entries are set to the <code>default_handler</code> value. Furthermore, associate the <code>link_section</code> attribute with the name <code>.vector_table.interrupts</code>. This last step will enable us to place this new array at a specific memory location via the linker script.</p>
+</li>
+</ul>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>#[unsafe(link_section = ".vector_table.interrupts")]
+#[unsafe(no_mangle)]
+static INTERRUPTS: [Vector; 68] = [Vector {
+    handler: default_handler,
+}; 68];
+<span class="boring">}</span></code></pre></pre>
+<h4 id="14-fine-tuning-the-linker-script"><a class="header" href="#14-fine-tuning-the-linker-script">1.4 Fine tuning the linker script</a></h4>
+<p>The details for the creation of a linker script will be addressed in a later exercise. For now, we will merely add entries to accommodate the changes made inside the <code>main.rs</code>.</p>
+<ul>
+<li>
+<p>Open the <code>link.x</code> file located at the root of the project</p>
+</li>
+<li>
+<p>Search for the <code>.vector_table</code> output section definition</p>
+</li>
+</ul>
+<p>The first entry defines the location of the main stack pointer of any Cortex-M. In this case the value:</p>
+<p><code> LONG(ORIGIN(SRAM) + LENGTH(SRAM))</code></p>
+<p>The second entry is placing the <strong>internal</strong> exceptions' vector table.</p>
+<ul>
+<li>
+<p>Add a new entry to place the <strong>external</strong> interrupts vector table that you defined in an earlier step, right after the internal exceptions' table</p>
+</li>
+<li>
+<p>At this point it would be useful to check if the code modifications you have made have not caused any errors. You can do this by running the <code>cargo build --release</code> command</p>
+</li>
+</ul>
+<h2 id="part-2-implementing-exception-handling"><a class="header" href="#part-2-implementing-exception-handling">Part 2: Implementing exception handling</a></h2>
+<h3 id="aims-1"><a class="header" href="#aims-1">Aims</a></h3>
+<p>We want to see if we can generate interrupts and handle them adequately.</p>
+<h3 id="background-1"><a class="header" href="#background-1">Background</a></h3>
+<p>Thanks to the previous section, we have a vector table that can be used to handle interrupts. We can now implement the interrupt handling logic.</p>
+<h3 id="actions-1"><a class="header" href="#actions-1">Actions</a></h3>
+<h4 id="21-adding-the-cores-crate-dependencies"><a class="header" href="#21-adding-the-cores-crate-dependencies">2.1 Adding the core's crate dependencies</a></h4>
+<p>In this first part, we will want to add the Cortex-M crate in order to gain access to the Cortex-M's SysTick timer.</p>
+<ul>
+<li>Add to the list of dependencies inside the <code>Cargo.toml</code> file the <code>cortex-m</code> crate version <code>0.7.7</code></li>
+</ul>
+<pre><code class="language-toml">cortex-m = "0.7.7"
+</code></pre>
+<ul>
+<li>Inside the <code>main.rs</code> file add two use clauses for the <code>cortex_m</code> crate selecting both the <code>asm</code> module and the <code>peripheral::syst::SystClkSource</code> structure</li>
+</ul>
+<p>We will need the <code>asm</code> module to use some assembly instruction intrinsic in a later part  of this exercise. The <code>SystClkSource</code> will be used to select a clock source for the SysTick timer.</p>
+<h4 id="22-customising-the-systick-timer-exception-handler"><a class="header" href="#22-customising-the-systick-timer-exception-handler">2.2 Customising the SysTick timer exception handler</a></h4>
+<p>We will now proceeed with the creation of the handler's code.</p>
+<ul>
+<li>
+<p>Outside of <code>main()</code> create a static mutable variable named <code>TOGGLE</code> of type <code>bool</code> with a default value of <code>false</code></p>
+</li>
+<li>
+<p>Navigate to the <code>sys_tick()</code> function and simply invert the current value of <code>TOGGLE</code>. Remembering to access the TOGGLE value via an unsafe code block. This handler will simply invert the current value of toggle periodically</p>
+</li>
+</ul>
+<h4 id="23-configuring-the-systick-timer"><a class="header" href="#23-configuring-the-systick-timer">2.3 Configuring the SysTick timer</a></h4>
+<p>We will now need to capture the core's peripherals as usual before we can capture the SysTick timer and configure it.</p>
+<ul>
+<li>
+<p>Inside <code>main()</code>, get access to the core peripherals from the <code>cortex-m</code> crate and assign them to the variable <code>cp</code></p>
+</li>
+<li>
+<p>Capture the SysTick timer peripheral (<code>cp.SYST</code>) and bind it to a mutable variable named <code>syst</code></p>
+</li>
+<li>
+<p>Configure the SysTick timer to trigger an interrupt every 1 second with the following code:</p>
+</li>
+</ul>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>syst.set_clock_source(SystClkSource::Core);
+syst.set_reload(72_000_000 - 1); // 72 MHz core clock
+syst.clear_current();
+syst.enable_interrupt();
+syst.enable_counter();
+<span class="boring">}</span></code></pre></pre>
+<h2 id="part-3-running-the-application"><a class="header" href="#part-3-running-the-application">Part 3: Running the application</a></h2>
+<h3 id="aims-2"><a class="header" href="#aims-2">Aims</a></h3>
+<p>It is now time to test if the custom made SysTick timer exception handler is indeed working as expected.</p>
+<h3 id="background-2"><a class="header" href="#background-2">Background</a></h3>
+<p>To test the behaviour of our custom SysTick timer, we will create a simple functionality inside the <code>main()</code> function that waits for an interrupt. Once received, it prints alternating messages via semi-hosting.</p>
+<h3 id="actions-2"><a class="header" href="#actions-2">Actions</a></h3>
+<h4 id="31-creating-the-main-execution-loop"><a class="header" href="#31-creating-the-main-execution-loop">3.1 Creating the main execution loop</a></h4>
+<ul>
+<li>Inside the existing <code>main()</code> function's <code>loop{}</code> statement create  a <code>for</code> loop that iterates 10 times. For each iteration, wait for an interrupt signal using the <code>asm::wfi()</code> intrinsic. Additionally, test the value of <code>TOGGLE</code>; Based on its value, print two different messages using semi-hosting. Lastly, once the 10 iterations are done, trigger an execution fault by executing the following statement: <code>asm::udf()</code>.</li>
+</ul>
+<h4 id="32-executing-the-code"><a class="header" href="#32-executing-the-code">3.2 Executing the code</a></h4>
+<p>We will once again use the virtual blue-pill board to validate our code. This application requires some simple configuration prior to running the code.</p>
+<ul>
+<li>Perform a check of your code with <code>Cargo build</code> and fix any pending syntax errors</li>
+<li>Execute the script <code>./run_me.sh</code> to run the application on the virtual blue-pill board</li>
+</ul>
+<p><em>Note</em>: At this point it is possible that the application will not run as expected. This is because the virtual blue-pill board does not have semi-hosting enabled by default. To fix this, we need to enable it inside the configuration options. Additionally, you will need to make sure that the PicSimLab application isn't waiting for a GDB connection. For now, check the bottom left of the application and see if you see the message "Running...".</p>
+<p><img src="images/picsimlab_running.png" alt="picsimlab_running" /></p>
+<p>If instead you see the message "Waiting for GDB..." you will need to disable this option inside the QEMU configuration window. This is what you are expected to see:</p>
+<p><img src="images/picsimlab_QEMU_options_no_GDB.png" alt="picsimlab_QEMU_options_no_GDB" /></p>
+<p>At this point in time, you should be able to see your alternating messages printed via the <code>hprintln!()</code> macro inside the terminal window. Huzzah! Your custom made exception handler is working.</p>
+<h2 id="part-4-is-this-easy-mode"><a class="header" href="#part-4-is-this-easy-mode">Part 4: Is this easy mode?</a></h2>
+<h3 id="aims-3"><a class="header" href="#aims-3">Aims</a></h3>
+<p>We will now look at a better alternative to create a bare-metal project from scratch. We will use the <code>cortex-m-quickstart</code> crate template.</p>
+<h3 id="background-3"><a class="header" href="#background-3">Background</a></h3>
+<p>Creating an embedded project from scratch isn't a pragmatic goal. For most embedded projects, you will want to use a preexisting framework or library to simplify the development process.
+This can be achieved remarkably easily with the <code>cortex-m-quickstart</code> crate template. This template relies on the run-time crate <code>cortex-m-rt</code> to provide the basic exception handling and initialisation.</p>
+<h3 id="actions-3"><a class="header" href="#actions-3">Actions</a></h3>
+<h4 id="41-automated-project-creation"><a class="header" href="#41-automated-project-creation">4.1 Automated project creation</a></h4>
+<p>We are going to create a project using the <code>cortex-m-quickstart</code> crate template. The documentation for this crate is found at <a href="https://docs.rs/cortex-m-quickstart/latest/cortex_m_quickstart/">https://docs.rust-embedded.org/cortex-m-quickstart/cortex_m_quickstart/</a>.</p>
+<ul>
+<li>
+<p>Navigate to the Part_4 directory</p>
+</li>
+<li>
+<p>Execute the following command in your terminal:</p>
+</li>
+</ul>
+<pre><code class="language-sh">cargo generate --git https://github.com/rust-embedded/cortex-m-quickstart
+</code></pre>
+<ul>
+<li>When asked for the project's name enter: <code>app</code></li>
+</ul>
+<p>We now need to do some fine tuning to the project such that all of the required configuration files align with our targeted micro-controller.</p>
+<ul>
+<li>
+<p>Change the details of the <code>Cargo.toml</code> file to match your project's details (name, version, authors).</p>
+</li>
+<li>
+<p>Change the <code>memory.x</code> file content to the memory layout of the <code>STM32f103C8T6</code> MCU:</p>
+</li>
+</ul>
+<pre><code>MEMORY
+{
+    FLASH (rx)      : ORIGIN = 0x08000000, LENGTH = 64K
+    RAM (rwx)       : ORIGIN = 0x20000000, LENGTH = 20K
+}
+</code></pre>
+<ul>
+<li>Set a default build target inside the the <code>.cargo/config.toml</code>. In this case, we will use the <code>thumbv7m-none-eabi</code> target since the <code>STM32f103C8T6</code> MCU has a Cortex-M3 core:</li>
+</ul>
+<pre><code class="language-toml">[build]
+target = "thumbv7m-none-eabi"
+</code></pre>
+<ul>
+<li>Add the supporting HAL for your project. This can be done manually inside the <code>Cargo.toml</code> file dependencies section:</li>
+</ul>
+<pre><code>[dependencies.stm32f1xx-hal]
+version = "0.10.0"
+features = ["rt", "stm32f103", "medium"]
+</code></pre>
+<h4 id="42-re-creating-the-application"><a class="header" href="#42-re-creating-the-application">4.2 Re-creating the application</a></h4>
+<p>You will now have to re-create the application done in part 3 using the existing <code>main()</code> function generated with the project template.</p>
+<ul>
+<li>Add the following use clauses to the <code>main.rs</code> file:</li>
+</ul>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use cortex_m::peripheral::syst::SystClkSource;
+use cortex_m::Peripherals;
+use cortex_m_rt::{exception, ExceptionFrame};
+use cortex_m_semihosting::hprintln;
+use stm32f1xx_hal as _;
+<span class="boring">}</span></code></pre></pre>
+<ul>
+<li>
+<p>Declare the mutable static variable <code>TOGGLE</code> as seen in the earlier part 2.2</p>
+</li>
+<li>
+<p>Inside the <code>main()</code> function repeat the operations done in part 2.3 required to configure the systick timer:</p>
+</li>
+</ul>
+<ol>
+<li>
+<p>Get access to the core peripherals from the cortex-m crate</p>
+</li>
+<li>
+<p>Capture the systick timer peripheral (<code>cp.SYST</code>) and bind it to the mutable variable <code>syst</code></p>
+</li>
+<li>
+<p>Configure the SysTick timer to trigger an interrupt every 1 second</p>
+</li>
+</ol>
+<ul>
+<li>Re-create the main execution loop done in part 3.1</li>
+</ul>
+<p><em>Note</em>: Be sure to have the last statement of the <code>main()</code> function set to <code>loop {}</code></p>
+<h3 id="43-implementing-the-exception-handlers"><a class="header" href="#43-implementing-the-exception-handlers">4.3 Implementing the exception handlers</a></h3>
+<p>We are now ready to re-create the exception handlers. According the the documentation found here: <a href="https://docs.rs/cortex-m-rt/0.7.5/cortex_m_rt/">https://docs.rs/cortex-m-rt/0.7.5/cortex_m_rt/</a> . The <code>#[exception]</code> attribute can be used to transform generic Rust functions into exception handlers.</p>
+<p>The predefined names used for the exception handlers are:</p>
+<p><code>DefaultHandler</code>, <code>NonMaskableInt</code>, <code>HardFault</code>, <code>MemoryManagement</code>, <code>BusFault</code> , <code>UsageFault</code>, <code>SecureFault</code> , <code>SVCall</code>, <code>DebugMonitor</code> , <code>PendSV</code>, <code>SysTick</code></p>
+<ul>
+<li>Create a <strong>new</strong> implementation for the SysTick timer with your original code:</li>
+</ul>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>#[exception]
+fn SysTick() {
+    /* [TODO 4.3] Add your toggling code here*/
+}
+<span class="boring">}</span></code></pre></pre>
+<p>We will also want to provide an implementation for the Hard fault handler to replace the default one provided by the <code>cortex-m-rt</code> crate, as well as the default handler for un-handled interrupts.</p>
+<ul>
+<li>Add a new functions called <code>HardFault</code> and <code>DefaultHandler</code> as such:</li>
+</ul>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>#[exception]
+unsafe fn HardFault(frame: &amp;ExceptionFrame) -&gt; ! {
+    hprintln!("HardFault. frame={:?}", frame);
+    loop {}
+}
+
+#[exception]
+unsafe fn DefaultHandler(irqn: i16) {
+    hprintln!("unhandled IRQ {}", irqn);
+    loop {}
+}
+<span class="boring">}</span></code></pre></pre>
+<p><em>Note</em>: You can observe how both handlers take in a parameter. The hard fault handler has an <code>&amp;ExceptionFrame</code> parameter whilst the default handler has an IRQ number. These two handlers are effectively wrapper functions for the real Cortex-M exception handlers that do not accept any input or output arguments. This little trick, provides additional flexibility such as printing the stack frame when a fault occurs. This would help us in our debugging effort.</p>
+<ul>
+<li>Copy <strong>both</strong> the <code>Part_4/run_me.sh</code> script and the <code>Part_4/picsimlab_workspace</code> directory to the <code>Part_4/app/</code> directory</li>
+<li>Compile and execute your code with the command: <code>./run_me.sh</code></li>
+</ul>
+<p>If everything went well, you should see the same behaviour as in Part 3 however, the code and procedure required to achieve this is now significantly simpler.</p>
+<h4 id="44-implementing-external-peripherals-interrupts"><a class="header" href="#44-implementing-external-peripherals-interrupts">4.4 Implementing external peripherals' interrupts</a></h4>
+<p>In the previous step we only focused on implementing handlers for internal exceptions. We now need to look at adding handlers for external peripherals' interrupts. As mentioned before, the TIM2 peripheral uses the IRQ[28] pin on the NVIC. According to the documentation found here: <a href="https://docs.rs/stm32f1xx-hal/latest/stm32f1xx_hal/pac/enum.Interrupt.html">https://docs.rs/stm32f1xx-hal/latest/stm32f1xx_hal/pac/enum.Interrupt.html</a>, we can see that this interrupt is named <code>TIM2</code> this is therefore the name we will have to use for the handler's function.</p>
+<ul>
+<li>Inside the <code>main.rs</code> file, change the following use clause:</li>
+</ul>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use stm32f1xx_hal as _;
+<span class="boring">}</span></code></pre></pre>
+<p>Into this:</p>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use stm32f1xx_hal::pac::{interrupt, Interrupt, NVIC};
+<span class="boring">}</span></code></pre></pre>
+<ul>
+<li>Inside your <code>main()</code> function, add the following statement to enable the TIM2 interrupt:</li>
+</ul>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>unsafe { NVIC::unmask(Interrupt::TIM2) };
+<span class="boring">}</span></code></pre></pre>
+<p><em>Note</em>: Unlike the systick timer, the NVIC is typically accessed via static methods provided by the <code>cortex-m</code> crate. These methods don't require you to take the NVIC as a mutable instance.</p>
+<p>We will now want to cause an external interrupt. The normal procedure would be to program the TIM2 peripheral to generate an interrupt. However, for the sake of simplicity, we will manually trigger the TIM2 interrupt by setting its pending bit inside the NVIC.</p>
+<ul>
+<li>Inside your <code>main()</code> function and before the call to <code>asm::udf()</code>, add the following code to manually trigger the TIM2 interrupt:</li>
+</ul>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>NVIC::pend(Interrupt::TIM2);
+<span class="boring">}</span></code></pre></pre>
+<ul>
+<li>Finally, outside your <code>main()</code> function, implement a function called <code>TIM2</code> preceded by the <code>#[interrupt]</code> attribute:</li>
+</ul>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>#[interrupt]
+fn TIM2() {
+    /* your message goes  */
+}
+<span class="boring">}</span></code></pre></pre>
+<p><em>Note</em>: Unlike with the previous handlers, this time, we will not place an infinite loop inside. This is because we want to be able to return from the handler and continue execution.</p>
+<ul>
+<li>Compile and execute your code with the command: <code>./run_me.sh</code>. This should display the workings of the SysTick timer interrupt, the external timer interrupt (TIM2) and finally a hard fault with the detail of the stack frame at the time of the fault.</li>
+</ul>
+<p>The remaining exception handlers can be implemented in very much the same way. It might be worth considering exception priorities with the use of NVIC methods such as: <code>set_priority</code> and <code>get_priority</code> . But this is beyond the scope of this exercise. This concludes this exercise on bringing a bare-metal system to life.</p>
+
+                        </div>
+                        <div class="sidetoc">
+                            <nav class="pagetoc"></nav>
+                        </div>
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="06_memory-management.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="08_rust-compiler-and-linker-optimisations.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="06_memory-management.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="08_rust-compiler-and-linker-optimisations.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/pagetoc.js"></script>
+
+
+    </div>
+    </body>
+</html>

@@ -1,0 +1,705 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Rust Compiler and Linker Optimisations - Rust for Embedded Systems</title>
+
+
+        <!-- Custom HTML head -->
+        
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+        <link rel="stylesheet" href="css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/pagetoc.css">
+
+    </head>
+    <body class="sidebar-visible no-js">
+    <div id="body-container">
+        <!-- Provide site root to javascript -->
+        <script>
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
+        </script>
+
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            var theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            var html = document.querySelector('html');
+            html.classList.remove('light')
+            html.classList.add(theme);
+            var body = document.querySelector('body');
+            body.classList.remove('no-js')
+            body.classList.add('js');
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            var body = document.querySelector('body');
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            body.classList.remove('sidebar-visible');
+            body.classList.add("sidebar-" + sidebar);
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <div class="sidebar-scrollbox">
+                <ol class="chapter"><li class="chapter-item expanded "><a href="01_tool-chains.html"><strong aria-hidden="true">1.</strong> Tool Chains</a></li><li class="chapter-item expanded "><a href="02_project-configuration-and-hardware-platforms.html"><strong aria-hidden="true">2.</strong> Project Configuration and Hardware Platforms</a></li><li class="chapter-item expanded "><a href="03_embedded-software-development.html"><strong aria-hidden="true">3.</strong> Embedded Software Development</a></li><li class="chapter-item expanded "><a href="04_debugging-rust-code.html"><strong aria-hidden="true">4.</strong> Debugging Rust Code</a></li><li class="chapter-item expanded "><a href="05_mixing-rust-with-c.html"><strong aria-hidden="true">5.</strong> Mixing Rust with C</a></li><li class="chapter-item expanded "><a href="06_memory-management.html"><strong aria-hidden="true">6.</strong> Memory Management</a></li><li class="chapter-item expanded "><a href="07_bringing-a-baremetal-system-to-life.html"><strong aria-hidden="true">7.</strong> Bringing a Baremetal System to Life</a></li><li class="chapter-item expanded "><a href="08_rust-compiler-and-linker-optimisations.html" class="active"><strong aria-hidden="true">8.</strong> Rust Compiler and Linker Optimisations</a></li><li class="chapter-item expanded "><a href="09_concurrency-and-executors.html"><strong aria-hidden="true">9.</strong> Concurrency and Executors</a></li></ol>
+            </div>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <!-- Track and set sidebar scroll position -->
+        <script>
+            var sidebarScrollbox = document.querySelector('#sidebar .sidebar-scrollbox');
+            sidebarScrollbox.addEventListener('click', function(e) {
+                if (e.target.tagName === 'A') {
+                    sessionStorage.setItem('sidebar-scroll', sidebarScrollbox.scrollTop);
+                }
+            }, { passive: true });
+            var sidebarScrollTop = sessionStorage.getItem('sidebar-scroll');
+            sessionStorage.removeItem('sidebar-scroll');
+            if (sidebarScrollTop) {
+                // preserve sidebar scroll position when navigating via links within sidebar
+                sidebarScrollbox.scrollTop = sidebarScrollTop;
+            } else {
+                // scroll sidebar to current active section when navigating via "next/previous chapter" buttons
+                var activeSection = document.querySelector('#sidebar .active');
+                if (activeSection) {
+                    activeSection.scrollIntoView({ block: 'center' });
+                }
+            }
+        </script>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Rust for Embedded Systems</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <div class="content-wrap">
+                            <h1 id="rust-compiler-and-linker-optimisations"><a class="header" href="#rust-compiler-and-linker-optimisations">Rust Compiler and Linker Optimisations</a></h1>
+<h2 id="part-1-compilation-options"><a class="header" href="#part-1-compilation-options">Part 1: Compilation Options</a></h2>
+<h3 id="aims"><a class="header" href="#aims">Aims</a></h3>
+<p>We are going to explore the compilation effort options available in Rust and how they affect the generated code.</p>
+<h3 id="background"><a class="header" href="#background">Background</a></h3>
+<p>The Rust complier has different levels of optmisation that can make the code run faster or use less memory. In this particular part, we will explore the topic of idiom recognition and how it can be used to optmise code.</p>
+<h3 id="actions"><a class="header" href="#actions">Actions</a></h3>
+<h4 id="11-no-optimisation-compilation"><a class="header" href="#11-no-optimisation-compilation">1.1 No optimisation compilation</a></h4>
+<ul>
+<li>Move to the <code>Part_1/src</code> directory</li>
+<li>Examine the code in the <code>lib.rs</code> file:</li>
+</ul>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>#[unsafe(no_mangle)]
+pub fn reverse_bytes_sw(value: u32) -&gt; u32 {
+    ((value &amp; 0xFF000000) &gt;&gt; 24) |
+    ((value &amp; 0x00FF0000) &gt;&gt; 8)  |
+    ((value &amp; 0x0000FF00) &lt;&lt; 8)  |
+    ((value &amp; 0x000000FF) &lt;&lt; 24)
+}
+<span class="boring">}</span></code></pre></pre>
+<p>This code is implementing a function to reverse the bytes of a 32-bit unsigned integer.
+In the great lines, we can observe the use of shifting, anding and oring operations. Let us look at the compiled version of this code.</p>
+<ul>
+<li>Let us start by installing a new target with the command:</li>
+</ul>
+<pre><code class="language-console">rustup target add thumbv7em-none-eabi
+</code></pre>
+<ul>
+<li>Inside the <code>/src</code> directory execute the command:</li>
+</ul>
+<pre><code>rustc lib.rs -C opt-level=0 --emit asm --target thumbv7em-none-eabi
+</code></pre>
+<ul>
+<li>Open the freshly compiled assembly file <code>lib.s</code> in your favorite text editor</li>
+<li>Search for the function <code>reverse_bytes_sw</code> in the assembly file</li>
+</ul>
+<p>You should be able to find the function <code>reverse_bytes_sw</code> in the assembly file. It should contain a series of instructions that perform the byte reversal operation.
+This compilation outcome is not optimised for the target architecture. In particular, the <code>REV</code> assembly instruction, is not being used.</p>
+<h4 id="12-optimised-compilation"><a class="header" href="#12-optimised-compilation">1.2 Optimised compilation</a></h4>
+<ul>
+<li>Inside the <code>src</code> directory execute the command:</li>
+</ul>
+<pre><code>rustc lib.rs -C opt-level=3 --emit asm --target thumbv7em-none-eabi
+</code></pre>
+<ul>
+<li>Open the freshly compiled assembly file <code>lib.s</code> in your favorite text editor</li>
+<li>Search for the function <code>reverse_bytes_sw</code> in the assembly file</li>
+</ul>
+<p>You should be able to find the function <code>reverse_bytes_sw</code> in the assembly file. It should contain a single instruction that performs the byte reversal operation.
+This compilation outcome is optimised for the target architecture. In particular, the <code>REV</code> instruction, is now being used. This is an example of how the Rust compiler can use inference to optimise the code. Reducing both the image size and the execution time.</p>
+<h4 id="13-selecting-soft-linking-for-fpu-usage"><a class="header" href="#13-selecting-soft-linking-for-fpu-usage">1.3 Selecting soft-linking for FPU usage</a></h4>
+<p>When using a hardware floating point unit, the compiler has one of two options when it comes to passing <code>f32</code> arguments to a function. The basic option is to use the default (AAPCS) core registers to provide a portable interface.</p>
+<ul>
+<li>Add the following code to the <code>lib.rs</code> file:</li>
+</ul>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>#[unsafe(no_mangle)]
+pub fn single_precision_operation(left_operant: f32, right_operant: f32) -&gt; f32 {
+    left_operant + right_operant
+}
+<span class="boring">}</span></code></pre></pre>
+<ul>
+<li>Compile the <code>lib.rs</code> file with the following command:</li>
+</ul>
+<pre><code>rustc lib.rs -C opt-level=1 -C target-cpu=cortex-m7 --emit asm --target thumbv7em-none-eabi
+</code></pre>
+<ul>
+<li>Open the freshly compiled assembly file <code>lib.s</code> in your favorite text editor</li>
+<li>Search for the function <code>single_precision_operation</code> in the assembly file</li>
+</ul>
+<p>You should be able to find the use of the <code>VMOV</code> instruction to load the <code>f32</code> arguments into the floating point registers before the <code>VADD.F32</code> instruction. The reverse operation is performed to move the result from the floating point register to the core register. This of course, is sub-optimal since it involves an extra instruction to move the data between the core and floating point registers.</p>
+<h4 id="14-selecting-hard-linking-for-fpu-usage"><a class="header" href="#14-selecting-hard-linking-for-fpu-usage">1.4 Selecting hard-linking for FPU usage</a></h4>
+<p>To improve performance, we can direct the compiler to use the floating point registers directly. This is done by selecting the target architecture <code>thumbv7em-none-eabihf</code>.</p>
+<p><em>Note</em>: Pay attention to the target architecture selection the name ends with <code>eabihf</code> this indicates that we want to use the floating point unit abi variation.</p>
+<ul>
+<li>Compile the <code>lib.rs</code> file with the following command:</li>
+</ul>
+<pre><code>rustc lib.rs -C opt-level=1 -C target-cpu=cortex-m7 --emit asm --target thumbv7em-none-eabihf
+</code></pre>
+<ul>
+<li>Open the freshly compiled assembly file <code>lib.s</code> in your favorite text editor</li>
+<li>Search for the function <code>single_precision_operation</code> in the assembly file</li>
+</ul>
+<p>You should be able to see the use of the <code>VADD.F32</code> instruction directly, thereby saving previously wasted core cycles.</p>
+<h2 id="part-2-coding-hints-and-tips"><a class="header" href="#part-2-coding-hints-and-tips">Part 2: Coding Hints and Tips</a></h2>
+<h3 id="aims-1"><a class="header" href="#aims-1">Aims</a></h3>
+<p>We will now look at some coding hints and tips to avoid common embedded programming mistakes and improve performance.</p>
+<h3 id="background-1"><a class="header" href="#background-1">Background</a></h3>
+<p>Compilers are powerful tools that can optimise code for better performance. However, they are only tools and as such, they do make assumptions about the code they are compiling. These assumptions can lead to errors or sub-optimal performance if not used correctly.</p>
+<h3 id="actions-1"><a class="header" href="#actions-1">Actions</a></h3>
+<h4 id="21-volatile-memory-accesses"><a class="header" href="#21-volatile-memory-accesses">2.1 Volatile memory accesses</a></h4>
+<ul>
+<li>Add the following code to the <code>lib.rs</code> file inside the <code>/src</code> directory.</li>
+</ul>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>static mut VAR_X: u32 = 0x0;
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn dangerous_optimisation() {
+    unsafe {
+        VAR_X = 0;
+        while VAR_X != 255 {}
+    }
+    loop {}
+}
+<span class="boring">}</span></code></pre></pre>
+<p>This code may look pointless since <code>VAR_X = 0</code>, one could expect that this would invariably create an infinite loop. Let us look at what the compiler thinks of it?</p>
+<ul>
+<li>Compile the code with the command:</li>
+</ul>
+<pre><code>rustc lib.rs -C opt-level=0  --emit asm --target thumbv7em-none-eabihf
+</code></pre>
+<ul>
+<li>Open the <code>lib.s</code> file in your favorite text editor</li>
+<li>Search for the <code>dangerous_optimisation</code> function in the assembly file</li>
+</ul>
+<p>You should be able to see a litteral translation of the Rust code. In particular, you will see the instruction <code>cmp r0, #255</code>. This instruction is the transcription of the Rust while loop test condition.</p>
+<p>From this observation, we can determine that the compiler has indeed done a one-to-one translation of the original code. Let us now raise the optimisation level to <code>1</code> and see the outcome.</p>
+<ul>
+<li>Compile the code with the command:</li>
+</ul>
+<pre><code>rustc lib.rs -C opt-level=1  --emit asm --target thumbv7em-none-eabihf
+</code></pre>
+<ul>
+<li>Open the <code>lib.s</code> file in your favorite text editor</li>
+<li>Search for the <code>dangerous_optimisation</code> function in the assembly file</li>
+</ul>
+<p>This time if you look closely at the code you will see something along the lines of:</p>
+<pre><code class="language-asm">.LBB4_1:
+  b   .LBB4_1
+</code></pre>
+<p>This assembly code implements an infinite loop! This is because the compiler has optmised away the while loop condition and replaced it with a branch instruction that always jumps to the same location.</p>
+<p>You might be inclined to think: "That is a good thing!" but maybe no so... What if, the kind of memory associated with the static variable <code>VAR_X</code> is a value that changes outside of the control of the processor? Such as the data register of a peripheral. In this case assuming that it will always be set to <code>0</code> is not a good idea. Instead we need to clarify to the compiler that the variable <code>VAR_X</code> is volatile.</p>
+<ul>
+<li>Create a new function inside <code>lib.rs</code> with this code:</li>
+</ul>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use core::ptr::{addr_of_mut, read_volatile, write_volatile};
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn safe_optimisation() {
+    unsafe {
+        write_volatile(addr_of_mut!(VAR_X) as *mut u32, 0);
+        while read_volatile(addr_of_mut!(VAR_X) as *mut u32) != 255 {}
+    }
+    loop {}
+}
+<span class="boring">}</span></code></pre></pre>
+<ul>
+<li>Compile the code with the command:</li>
+</ul>
+<pre><code>rustc lib.rs -C opt-level=1  --emit asm --target thumbv7em-none-eabihf
+</code></pre>
+<ul>
+<li>Open the <code>lib.s</code> file in your favorite text editor</li>
+<li>Search for the <code>safe_optimisation</code> function in the assembly file</li>
+</ul>
+<p>This time we are using volatile read and write. These functions guarantee that the compiler will not optimise the memory accesses. You should now once again find code that explicitly checks the value of <code>VAR_X</code> against <code>255</code> each time we iterate through the loop.</p>
+<p>In conclusion, when accessing peripheral registers (not RAM), we need to indicate to the compiler that it should not try to optimise the accesses to avoid un-expected compilation results.</p>
+<p><em>Note</em> the <code>addr_of_mut!()</code> macro is used to safely obtain a raw pointer to the address of a static variable. This is required to accomodate Rust's strict borrowing rules.</p>
+<h4 id="22-in-lining-code"><a class="header" href="#22-in-lining-code">2.2 In-lining code</a></h4>
+<p>In-lining is a common method used by programmers to work on the performance/code size trade off curve. It can be used to improve performance by reducing the overhead of function calls.
+Historically, programmers have used attributes to indicate to the compiler that a function should be in-lined. This can be done using the <code>#[inline]</code> attribute. We will now see what happens when we use this attribute.</p>
+<ul>
+<li>Add the following code to <code>lib.rs</code>:</li>
+</ul>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>#[unsafe(no_mangle)]
+#[inline]
+fn inc(x: u32) -&gt; u32 {
+    x + 1
+}
+
+#[unsafe(no_mangle)]
+fn func_1(mut x: u32) -&gt; u32 {
+    x = inc(x);
+    x = inc(x);
+    x
+}
+<span class="boring">}</span></code></pre></pre>
+<ul>
+<li>Compile the code with the command:</li>
+</ul>
+<pre><code class="language-console">rustc lib.rs -C opt-level=0  --emit asm --target thumbv7em-none-eabihf
+</code></pre>
+<ul>
+<li>Open the <code>lib.s</code> file in your favorite text editor</li>
+<li>Search for the <code>func_1</code> function in the assembly file</li>
+</ul>
+<p>You should be able to find two calls to <code>inc</code> with the instruction <code>bl inc</code>. That should be a surprise to you since, the <code>inc()</code> function was tagged with the in-line attribute. This in fact, reflects a common behaviour in modern compilers. These compilers will take liberties with regards to the used of in-line attributes. An alternative is to use the following attrubute: <code>#[inline(always)]</code>.</p>
+<ul>
+<li>Make the change to <code>#[inline(always)]</code> inside the <code>lib.rs</code> file and recompile the code</li>
+<li>Examine the results inside the <code>lib.s</code></li>
+</ul>
+<p>You should now be able to see that the <code>inc()</code> function is in-lined inside the <code>func_1()</code> function.</p>
+<p>This demonstrate the need for hard constraints on the use of in-line attributes to coherse the compiler. Having said this, the compiler is perfectly able to find the right candidate for in-lining. If you wanted to prove this to yourself, you can try removing the <code>#[inline(always)]</code> attribute and recompiling the code but this time with a higher optmisation level. You will notice that the <code>inc()</code> function is in-lined automatically. This is of course because the <code>inc()</code> function is small and simple enough to be in-lined.</p>
+<h4 id="23-using-complex-operators"><a class="header" href="#23-using-complex-operators">2.3 Using complex operators</a></h4>
+<p>In hardware some operators are notoriously expensive. For example, the division and the multiply operators. Often-times these operator are not implemented in gates but instead they are software based implementation. In the case of the Arm v6-m architecture for instance, the division operation does not exist in hardware; For the multiply operation, it may be implemented in hardware in two different way: A real 32 bit hardware multiplier or an adder used repetitively over a number of CPU cycles.
+From a programmer's perspective it is important to know how a specific we be implemented inside the core as it has a direct impact on timing, and power consumption. Let's see how the compiler will implement the divide operation based on its context.</p>
+<ul>
+<li>Add to the <code>lib.rs</code> file the following function:</li>
+</ul>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>#[unsafe(no_mangle)]
+fn func_2(val_1: u32, val_2: u32) -&gt; u32 {
+    val_1 / val_2
+}
+
+#[unsafe(no_mangle)]
+fn func_3(val_1: u32) -&gt; u32 {
+    val_1 / 4
+}
+
+#[unsafe(no_mangle)]
+fn func_4(val_1: u32) -&gt; u32 {
+    val_1 / 9
+}
+<span class="boring">}</span></code></pre></pre>
+<ul>
+<li>Compile the code with the command:</li>
+</ul>
+<pre><code class="language-console">rustc lib.rs -C opt-level=0  --emit asm --target thumbv7em-none-eabihf
+</code></pre>
+<ul>
+<li>
+<p>Open the <code>lib.s</code> file and examine the results.</p>
+</li>
+<li>
+<p>Search for the <code>func_2, func_3, func_4</code> functions and examine the results.</p>
+</li>
+</ul>
+<p>You should be able to see that <code>func_2</code> used a <code>udiv</code> instruction. However, <code>func_3</code> uses a shift instruction. Finally the function <code>func_4</code> uses a shift instruction combined with a multiply operation. For this last function the compiler uses a trick where a division is implemented as a multiplication by the reciprocal of the divisor.</p>
+<ul>
+<li>Which of these functions consumes the less power in your opinion?</li>
+</ul>
+<h4 id="24-variables-size"><a class="header" href="#24-variables-size">2.4 Variables' size</a></h4>
+<p>When writing code for a micro-controller, it is important to consider the size of the variables used. This is because the size of the variable determines the amount of memory that is used and the amount of time that is required to perform operations on the variable. For these reasons, seasoned software engineers will choose the smallest variable size that can accommodate the data.
+Nevertheless, this reflex is not always the best choice; In particular when passing arguments to a function. This is because the hardware resources used for parameter passing are constrained by the procedure call standards. In the case of an Arm Cortex-M processor this procedure call standard is called the AAPCS and it defines that the first 4 arguments of a function are passed via core general purpose registers (r0, r1, r2, r3). Importantly, the means that regardless of the size of the variable being passed (byte, half-word, word), this variable will be passed to a 32 bit register. Let us see what will be the consequences of this with a simple example.</p>
+<ul>
+<li>Add the following functions to the <code>lib.rs</code> file:</li>
+</ul>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>#[unsafe(no_mangle)]
+fn func_5(val_1: i32) -&gt; i32 {
+    val_1 * 2
+}
+
+#[unsafe(no_mangle)]
+fn func_6(val_1: i16) -&gt; i32 {
+    (val_1 * 2) as i32
+}
+<span class="boring">}</span></code></pre></pre>
+<ul>
+<li>Compile the <code>lib.rs</code> file with the following command:</li>
+</ul>
+<pre><code>rustc lib.rs -C opt-level=1  --emit asm --target thumbv7em-none-eabihf
+</code></pre>
+<ul>
+<li>
+<p>Open the <code>lib.s</code> file and examine the results.</p>
+</li>
+<li>
+<p>Search for the <code>func_5, func_6</code> functions and examine the results.</p>
+</li>
+</ul>
+<p>Looking at the two function, you should notice that <code>func_6</code> has and extra sign extend half-word instruction. This was added by the compiler specifically because we are passing in a 16 bits value but we are returning 32 bit value. From this observation we can determine that passing arguments that are of type smaller that the core registers' width might inadvertently create more assembly instructions than expected.</p>
+<h2 id="part-3-linker-optimisations"><a class="header" href="#part-3-linker-optimisations">Part 3: Linker Optimisations</a></h2>
+<h3 id="aims-2"><a class="header" href="#aims-2">Aims</a></h3>
+<p>Provide a linker script file for a Cortex-M, Rust based project.</p>
+<h3 id="background-2"><a class="header" href="#background-2">Background</a></h3>
+<p>An essential step in creating an embedded Rust project is the creation of the linker script (also known as scatter file). The linker script will provide the required information for the placement of various code and data sections originating from the generated object files, into the system's memory.</p>
+<p>Even though most of the time we can get away with just using the default linker script, this is particularly useful when we have multiple types of memory (maybe some are tightly coupled to the core and others are larger and maybe are cached). Having the ability to control the exact placement of code and data for your program will allow optimisations to take place and avoid accessing the data only via pointers to the specific memory addresses.</p>
+<p>A basic liker script would look like this:</p>
+<pre><code>SECTIONS {
+  . = 0x00000000;
+  .code : {
+    main.o (.text);
+    rev.o (.text);
+  }
+}
+</code></pre>
+<p>The <code>SECTIONS</code> keyword specifies how the input sections from various object files are to be
+merged into output sections. Additionally, the linker script provides memory placement information.</p>
+<p>Within the <code>SECTIONS</code> block, the <code>.</code> represent the location counter, it can be initialised to the desired value.</p>
+<p>The <code>.code</code> output section (user defined name) represents the location where the code is intended to be placed.
+Consequently, the current configuration indicates that the instructions' sections (<code>.text</code>) parts for both <code>main.o</code> and <code>rev.o</code> should be located in this region placed the provided
+address <code>0x00000000</code>.
+If the program also contains data sections, we will then find an additional region to
+reflect this aspect. This is shown here:</p>
+<pre><code>SECTIONS {
+  . = 0x00000000;
+  .code : {
+    * (.text)
+    * (.rodata);
+  }
+  . = 0x20000000;
+  .global_RW : { * (.data); }
+}
+</code></pre>
+<p>In this example, the <code>.data</code> sections are explicitly located at address <code>0x20000000</code> instead of being appended straight above the <code>.code</code> section.</p>
+<p><strong>Output sections' filters</strong></p>
+<p>Inside the output sections (<code>.code</code>, <code>.global_RW</code>) specific filters are used to select various parts from the objects being linked. As mentioned earlier <code>*(.text)</code> would mean: "instructions sections (<code>.text</code>) from all the files linked <code>*</code>".</p>
+<p><strong>Linker optimisations</strong></p>
+<p>At times however, the compiler/assembler might place instructions in sections with varying names. For instance <code>.text.my_name</code>. This happens in particular with the use of the compiler options <code>-ffunction-sections</code> and <code>-fdata-sections</code>.</p>
+<p>These options are used to reduce the overall image size by enabling garbage collection. In this scenario, all functions are put in a section of their own (.text.my_function) allowing them to be selectively removed by the linker.</p>
+<p>For this reason, it is advisable to use the following filter <code>*(.text*)</code> to the <code>.code</code> section as shown here:</p>
+<pre><code>SECTIONS {
+  . = 0x00000000;
+  .code : {
+    * (.text)
+    * (.text*)    /* new filter */
+    * (.rodata);
+  }
+  . = 0x20000000;
+  .global_RW : { * (.data); }
+}
+</code></pre>
+<p>At times, the linker might try to be too clever for it's own good when it tries to perform garbage collection. As a result, any code that is not directly referenced runs the risk of being optimised out of the final image file. This is particularly true of the vector table of your project.
+To prevent the linker from mistakenly removing that table from the final image file, we commonly guard this code with a <code>KEEP()</code> directive. This is done as follows:</p>
+<pre><code>SECTIONS {
+  . = 0x00000000;
+  .code : {
+    KEEP(*(.my_vector_table))
+    * (.text)
+    * (.text*)    /* new filter */
+    * (.rodata);
+  }
+  . = 0x20000000;
+  .global_RW : { * (.data); }
+}
+</code></pre>
+<p>In this example, the code section to be preserved is called <code>.my_vector_table</code> and would correspond to a matching attribute declaration above the selected Rust code section. Such a declaration would be as follows:</p>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>#[unsafe(link_section = ".my_vector_table")]
+/* The Rust-based vector table goes here */
+<span class="boring">}</span></code></pre></pre>
+<p><strong>Placement of output sections using regions</strong></p>
+<p>The creation of a sophisticated linked script can be a fine art. The previous linker scripts examples set both the LMA (Load Memory Address) and VMA (Virtual Memory Address) to the same address and therefore cannot be relocated during runtime.</p>
+<p>Pragmatically, it is a sensible idea to pre-partition (alias) the system memory based on the types of memory being used. Once done, it is possible to use this additional set of attributes to further segregate the code and data sections. This could be achieved as shown bellow.</p>
+<pre><code>MEMORY
+{
+  FLASH (rx) : ORIGIN = 0x00000000, LENGTH = 64K
+  SRAM (rwx) : ORIGIN = 0x00400000, LENGTH = 64K
+}
+
+
+SECTIONS
+{
+  .code :
+  {
+    * (.text)
+    * (.text*)
+    * (.rodata*)
+  } &gt; FLASH
+}
+</code></pre>
+<p>This example insures that the code and constants located inside your various object files will remain inside the FLASH. Both LMA amd VMA will be the same.</p>
+<p>How about loading the section to FLASH but setting the virtual memory address to SRAM? We could use this syntax:</p>
+<pre><code>	.glob_RW :
+	{
+	    *(.data)
+	    *(.data*)
+	} &gt; SRAM AT&gt; FLASH
+</code></pre>
+<p>An advantage of using regions is that, since they have maximum sizes, the linker can issue an error when a region is not large enough to fit all the data.</p>
+<p><strong>Specifying symbols in the linker script</strong></p>
+<p>Symbols can be created on the fly within the SECTIONS by assigning values to them. Such symbols can be found inside the provided <code>link.x</code> file. Namely:</p>
+<pre><code>_code
+_ro_data
+_ecode
+_glob_RW
+_eglob_RW
+_glob_ZI
+_eglob_ZI
+</code></pre>
+<p>The <code>_code</code> symbol is placed at the beginning of the output data section (this is, the VMA address of <code>.code</code>). Similarly, the <code>_ecode</code> symbol is placed at the end of the <code>.code</code> section.</p>
+<p>This feature becomes handy during scatter loading when the algorithm needs to know emplacements in the memory where the different regions exist. This
+information, in time, can be used to perform an explicit relocation of given regions.</p>
+<p>Now, we can access these symbols from our startup code. In this exercise, the scatter loading process can be seen inside the reset handler found within the provided <code>main.rs</code> file.</p>
+<pre><code class="language-Rust">unsafe extern "C" {
+    // Start and end of the `.data` in SRAM at runtime
+    static mut _glob_RW: u32;
+    static mut _eglob_RW: u32;
+
+    // Start and end of the `.bss` in SRAM
+    static mut _glob_ZI: u32;
+    static mut _eglob_ZI: u32;
+
+    // Load address in flash for the data section
+    static _sidata: u32;
+}
+
+/* more code */
+
+//
+// Copy the glob_RW segment initialisers from FLASH to SRAM.
+//
+let data_size = (addr_of!(_eglob_RW) as *const u32 as usize)
+        .saturating_sub(addr_of!(_glob_RW) as *const u32 as usize);
+if data_size &gt; 0 {
+    copy_nonoverlapping(
+        &amp;_sidata as *const u32,
+        addr_of_mut!(_glob_RW) as *mut u32,
+        data_size / core::mem::size_of::&lt;u32&gt;(),
+    );
+}
+</code></pre>
+<p>This code fragment shows how during initialisation, the Read-Write data section
+held in the FLASH is moved to the SRAM.</p>
+<p>Further, down the reset handler, a similar use of the <code>_glob_ZI</code> and <code>_eglob_ZI</code> symbols is being made. This time however, these symbols are being used to perform the zero-initialisation of the zero-initialised staticvariables declared inside the Rust code.</p>
+<p><strong>Note:</strong> We declare these variables as external. The linker will provide proper addresses for them. Symbols defined by the linker do not have any allocated memory, but rather reside at a specific memory address.</p>
+<h3 id="actions-2"><a class="header" href="#actions-2">Actions</a></h3>
+<h4 id="31-memory-layout-definition"><a class="header" href="#31-memory-layout-definition">3.1 Memory layout definition</a></h4>
+<ul>
+<li>
+<p>Inside the <code>link.x</code> file, provide the definition of a memory region called <code>FLASH</code> set as 'read-only' and 'executable'. The start address of this section should be <code>0x00000000</code> and its size should be <code>256K</code></p>
+</li>
+<li>
+<p>In addition, provide the definition of a memory region called <code>SRAM</code> set as 'read-write' and 'executable'. The start address for this region should be <code>0x20000000</code> and its size should be <code>16K</code></p>
+</li>
+<li>
+<p>Complete the <code>SECTIONS</code> by adding a couple wild card statements to position the code <code>.text</code> and constants <code>.rodata</code> inside the FLASH region of memory</p>
+</li>
+<li>
+<p>Build the project with <code>cargo build</code></p>
+</li>
+<li>
+<p>See if the symbols’ location match your linker script’s definition, using the following command:</p>
+</li>
+</ul>
+<pre><code class="language-console">arm-none-eabi-nm -n target/thumbv6m-none-eabi/debug/app
+</code></pre>
+<p><em>Note</em>: At this point in time ignore any potential anomalies related to the vector table's placement and focus on the various data sections' memory locations.</p>
+<h4 id="32-linker-optimisations"><a class="header" href="#32-linker-optimisations">3.2 Linker optimisations</a></h4>
+<ul>
+<li>Disassemble the image file and observe its content inside the file <code>dump.s</code>by executing the following command:</li>
+</ul>
+<pre><code class="language-console">arm-none-eabi-objdump -S target/thumbv6m-none-eabi/debug/app &gt; dump.s
+</code></pre>
+<ul>
+<li>Observe the presence of the <code>.code</code> section:</li>
+</ul>
+<p><code>Disassembly of section .code:</code></p>
+<ul>
+<li>Observe the expected presence of the <code>reverse_bytes_sw</code> function and the unexpected presence of the <code>unused_reverse_bytes_sw</code> function.</li>
+</ul>
+<p>This is because the linker has not been instructed to optimise unused sections of this image.</p>
+<ul>
+<li>If you are curious, you can run the following command and search the generated <code>main.s</code> assembly file to see if you can find the <code>unused_reverse_bytes_sw</code> function:</li>
+</ul>
+<pre><code class="language-console">rustc ./src/main.rs -C opt-level=0 --emit asm --target thumbv6m-none-eabi
+</code></pre>
+<p>This is consistent we what we observe inside the object file. However, we do not desire to keep dead code in our binary. As a result we are going to force its removal though link time optimisation.</p>
+<ul>
+<li>Add the following directive the the <code>[profile.dev]</code> section of the <code>Cargo.toml</code> file.</li>
+</ul>
+<pre><code class="language-toml">lto = true
+</code></pre>
+<ul>
+<li>Re-run the previous compilation steps and disassembly.</li>
+</ul>
+<p>You should not be able to see that the unused function has been optimised out of the image file.</p>
+
+                        </div>
+                        <div class="sidetoc">
+                            <nav class="pagetoc"></nav>
+                        </div>
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="07_bringing-a-baremetal-system-to-life.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="09_concurrency-and-executors.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="07_bringing-a-baremetal-system-to-life.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="09_concurrency-and-executors.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/pagetoc.js"></script>
+
+
+    </div>
+    </body>
+</html>

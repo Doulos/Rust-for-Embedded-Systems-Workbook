@@ -1,0 +1,443 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Debugging Rust Code - Rust for Embedded Systems</title>
+
+
+        <!-- Custom HTML head -->
+        
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+        <link rel="stylesheet" href="css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/pagetoc.css">
+
+    </head>
+    <body class="sidebar-visible no-js">
+    <div id="body-container">
+        <!-- Provide site root to javascript -->
+        <script>
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
+        </script>
+
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            var theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            var html = document.querySelector('html');
+            html.classList.remove('light')
+            html.classList.add(theme);
+            var body = document.querySelector('body');
+            body.classList.remove('no-js')
+            body.classList.add('js');
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            var body = document.querySelector('body');
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            body.classList.remove('sidebar-visible');
+            body.classList.add("sidebar-" + sidebar);
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <div class="sidebar-scrollbox">
+                <ol class="chapter"><li class="chapter-item expanded "><a href="01_tool-chains.html"><strong aria-hidden="true">1.</strong> Tool Chains</a></li><li class="chapter-item expanded "><a href="02_project-configuration-and-hardware-platforms.html"><strong aria-hidden="true">2.</strong> Project Configuration and Hardware Platforms</a></li><li class="chapter-item expanded "><a href="03_embedded-software-development.html"><strong aria-hidden="true">3.</strong> Embedded Software Development</a></li><li class="chapter-item expanded "><a href="04_debugging-rust-code.html" class="active"><strong aria-hidden="true">4.</strong> Debugging Rust Code</a></li><li class="chapter-item expanded "><a href="05_mixing-rust-with-c.html"><strong aria-hidden="true">5.</strong> Mixing Rust with C</a></li><li class="chapter-item expanded "><a href="06_memory-management.html"><strong aria-hidden="true">6.</strong> Memory Management</a></li><li class="chapter-item expanded "><a href="07_bringing-a-baremetal-system-to-life.html"><strong aria-hidden="true">7.</strong> Bringing a Baremetal System to Life</a></li><li class="chapter-item expanded "><a href="08_rust-compiler-and-linker-optimisations.html"><strong aria-hidden="true">8.</strong> Rust Compiler and Linker Optimisations</a></li><li class="chapter-item expanded "><a href="09_concurrency-and-executors.html"><strong aria-hidden="true">9.</strong> Concurrency and Executors</a></li></ol>
+            </div>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <!-- Track and set sidebar scroll position -->
+        <script>
+            var sidebarScrollbox = document.querySelector('#sidebar .sidebar-scrollbox');
+            sidebarScrollbox.addEventListener('click', function(e) {
+                if (e.target.tagName === 'A') {
+                    sessionStorage.setItem('sidebar-scroll', sidebarScrollbox.scrollTop);
+                }
+            }, { passive: true });
+            var sidebarScrollTop = sessionStorage.getItem('sidebar-scroll');
+            sessionStorage.removeItem('sidebar-scroll');
+            if (sidebarScrollTop) {
+                // preserve sidebar scroll position when navigating via links within sidebar
+                sidebarScrollbox.scrollTop = sidebarScrollTop;
+            } else {
+                // scroll sidebar to current active section when navigating via "next/previous chapter" buttons
+                var activeSection = document.querySelector('#sidebar .active');
+                if (activeSection) {
+                    activeSection.scrollIntoView({ block: 'center' });
+                }
+            }
+        </script>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Rust for Embedded Systems</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <div class="content-wrap">
+                            <h1 id="debugging-rust-code"><a class="header" href="#debugging-rust-code">Debugging Rust Code</a></h1>
+<h2 id="part-1-semi-hosting-and-panics"><a class="header" href="#part-1-semi-hosting-and-panics">Part 1: Semi-hosting and panics</a></h2>
+<h3 id="aims"><a class="header" href="#aims">Aims</a></h3>
+<p>In this exercise we will experience the use of the technique known as semi-hosting as a way to output messages from out application.</p>
+<h3 id="background"><a class="header" href="#background">Background</a></h3>
+<p>Semi-hosting is a mechanism that lets code  running on an ARM Cortex-M (or other ARM) device make standard I/O calls through the debug connection, rather than through typical hardware peripherals (like UART).</p>
+<h3 id="actions"><a class="header" href="#actions">Actions</a></h3>
+<h4 id="11-basic-semi-hosted-calls"><a class="header" href="#11-basic-semi-hosted-calls">1.1 Basic Semi-hosted calls</a></h4>
+<p><em>Note</em>: Those steps are related to the [TODO 1.1] sections in the code.</p>
+<ol>
+<li>Navigate to the <code>Part_1</code> directory.</li>
+<li>Search the http://crates.io website for the keyword <code>semihosting</code>. You should find a crate called: <code>cortex-m-semihosting</code>.</li>
+<li>Select this crate's web-page; From there, find the instructions on how to install this crate.</li>
+<li>Inside the dependencies sections of the <code>Cargo.toml</code> file, add the cortex-m semi-hosting crate following the instructions found in the previous step.</li>
+<li>Inside the <code>src/main.rs</code> file add a use clause to include the <code>dbg</code>, <code>debug</code> and <code>hprintln</code> macros from the <code>cortex_m_semihosting</code> crate.</li>
+<li>Inside the <code>for</code> loop within the <code>main()</code> function, add a call to the <code>dbg!()</code> to print the value of the <code>iteration</code> variable.</li>
+<li>Using the <code>hprintln!()</code> macro and the existing variables <code>user</code> and <code>quote</code>, generate the semi-hosted message: "Ferris says: Life moves pretty fast."</li>
+<li>Save the all files and run the script: <code>./run_me.sh</code>. This script will compile the code, create a flash image file, load it onto the virtual board and finally display the semi-hosted messages originating from the virtual board.</li>
+</ol>
+<p><em>Note(1):</em> You need to ensure that the "Qemu CPU MIPS" option seen is the diagram bellow is set to "Auto" this will make your virtual board run at a speed that is more manageable for human interactions.</p>
+<p><em>Note</em>(2): You need to make sure at this point that the PicSimLab application isn't waiting for a GDB connection and/or not configured for semi-hosting. For now, check the bottom left of the application and see if you see the message "Running...".</p>
+<p><img src="images/picsimlab_running.png" alt="picsimlab_running" /></p>
+<p>If instead you see the message "Waiting for GDB..." or you do not see semi-hosted messages on the <code>LogWatch</code> window, you will need to reconfigure QEMU in this manner:</p>
+<p><img src="images/picsimlab_QEMU_options_no_GDB.png" alt="picsimlab_QEMU_options_no_GDB" /></p>
+<p>At this point in time you should be able to see in the terminal window created on the previous step, messages printed via the <code>dbg!()</code> and <code>hprintln!()</code> macros.</p>
+<h4 id="12-panicking-in-style"><a class="header" href="#12-panicking-in-style">1.2 Panicking in style!</a></h4>
+<p><em>Note</em>: Those steps are related to the [TODO 1.2] sections in the code.</p>
+<p>At  this point in time, when the program panics, it will simply enter an infinite loop as provided by the <code>panic_halt</code> crate. We now want to be able to create a more sophisticated panic function that prints some helpful message and neatly terminate the execution of the emulator.</p>
+<ol>
+<li>Comment out the use clause related to the <code>panic_halt</code> crate.</li>
+<li>Create a use clause that declares the existence of the <code>PanicInfo</code> data type:</li>
+</ol>
+<p><code>use core::panic::PanicInfo;</code></p>
+<ol start="3">
+<li>Create a custom panic handler function that prints a generic panic message then terminates the execution in a controlled way. To do so you will have to use the following code snippet:</li>
+</ol>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>#[panic_handler]
+fn panic(info: &amp;PanicInfo) -&gt; ! {
+
+    //[TODO] Print (hprintln!) a panic message to the host console, Use `info` variable inside the message
+
+    // Tell QEMU to exit
+    debug::exit(debug::EXIT_FAILURE);
+
+    // If the debugger didn't exit for some reason, just spin forever
+    loop {}
+}
+<span class="boring">}</span></code></pre></pre>
+<ol start="4">
+<li>Trigger a panic!!! Using the <code>panic!()</code> macro,  just before the <code>main()</code> function infinite loop statement. Note that the <code>panic!()</code> macro expects a string slice as an argument.</li>
+<li>Save all of the modified files and run the <code>./run_me.sh</code> script.</li>
+</ol>
+<p>You should now see the execution of the program as seen before however, this time you should get a panic message at the end (Segmentation Fault) to the PicSimLab program indicating the origin of the panic inside your program as well as the string literal used inside the <code>panic!()</code> call.</p>
+<p><strong>If you have time</strong>
+In this exercise we opted to create a custom implementation of the <code>panic</code> function. There is a more pragmatic option that consists in using the <code>panic-semihosting</code> crate.</p>
+<ol>
+<li>Replace the exiting implementation of the custom <code>panic</code> function with the use of the <code>panic</code> macro provided by the <code>panic-semihosting</code> crate.</li>
+</ol>
+<h2 id="part-2-interactive-debug"><a class="header" href="#part-2-interactive-debug">Part 2: Interactive debug</a></h2>
+<h3 id="aims-1"><a class="header" href="#aims-1">Aims</a></h3>
+<p>In this hands-on, we will spend some time with the GNU Debugger to learn basic operations as well as more advanced debugging techniques to tackle programs' faults.</p>
+<h3 id="background-1"><a class="header" href="#background-1">Background</a></h3>
+<p>GDB (the GNU Debugger) is often used to inspect and control an embedded Rust program running on a micro-controller. You can load the compiled firmware onto real hardware or an emulator, then set breakpoints, step through code, inspect variables, and collect back-traces. In the Rust embedded workflow, GDB commonly works in tandem with tools like OpenOCD or probe-rs to interface with the target device. In this particular case however we will be able to skip over the use of OpenOCD since the QEMU emulator already provides a GDB server.</p>
+<h3 id="action"><a class="header" href="#action">Action</a></h3>
+<h4 id="21-pausing-programs-execution"><a class="header" href="#21-pausing-programs-execution">2.1 Pausing program's execution</a></h4>
+<p>GDB offers different types of breakpoints. The two main types are the software breakpoint and the hardware breakpoint. Software breakpoints can only be used on code running from RAM memory where hardware breakpoints can be located anywhere in executable memory.
+Nevertheless, hardware breakpoints are limited in numbers. These hardware breakpoints are typically used in flash regions of your program's memory.</p>
+<ol>
+<li>Navigate to the <code>Part_2</code> directory.</li>
+<li>Examine the provided code inside the file <code>src/main.rs</code></li>
+</ol>
+<p>This file is complete and does not require any alterations at this point in time.</p>
+<ol start="3">
+<li>Execute the script <code>./run_me.sh</code> This script will compile the code, load it inside the emulator, start a logger window as well as a GDB session.</li>
+<li>Make sure that there aren't any compilation error messages inside the terminal window (scroll-up if needed).</li>
+</ol>
+<p><em>Note</em> : You need to make sure that the PicSimLab application is in <strong>GDB waiting mode</strong>. This can be confirmed by looking at the message on the bottom left of the application. It should state: "Waiting for GDB..."</p>
+<p><img src="images/Picsimlab_waiting_for_GDB.png" alt="Picsimlab_waiting_for_GDB" /></p>
+<p>If this message isn't present, you will need to click on the "Config QEMU" button inside the main window. Once done, you will now need to select (tick) the option "Wait for GDB (-S)" option inside the "Config Qemu" window. Check if the semi-hosting is enabled too. Finally click the "Ok" button to return to the main window (board).</p>
+<p><img src="images/PicSimLab_QEMU_option_Waiting_for_GDB.png" alt="PicSimLab_QEMU_option_Waiting_for_GDB" /></p>
+<p>If all went well, you should now see two teminal windows, one entitled "LogWatch" the other "GDB".</p>
+<p><img src="images/GDB_Start.png" alt="GDB_Start" /></p>
+<ol start="5">
+<li>Inside the GDB window, a GDB session has started. However, we will need to connect it to the GDB server. If we had an harware board, that server would be provided by OpenOCD on a specific TCP port. In this current case the GDB server is dirtectly provided by QEMU (vitual board). To connect to the board enter the command: <code>target remote :1234</code> on the GDB prompt.</li>
+</ol>
+<p><img src="images/GDB_target_remote.png" alt="" /></p>
+<ol start="5">
+<li>Now that the connection is established we will need to set-up a few breakpoints. Here we can simply use the command: <code>break FUNCTION_NAME</code>.</li>
+</ol>
+<p>Set a breakpoint for the main function with:</p>
+<p><code>break main</code></p>
+<p>Repeat this action for the functions: <code>cause_hardfault</code>, <code>dummy_function</code>, and <code>HardFault</code>.</p>
+<ol start="7">
+<li>Confirm that all breakpoints are in place by issuing the command: <code>info breakpoint</code>. This should list the existing breakpoints along with their instructions' memory address. Breakpoints can be removed from this list by using the <code>delete</code> command followed by the breakpoint's number.</li>
+</ol>
+<h4 id="22-stepping-through-the-code"><a class="header" href="#22-stepping-through-the-code">2.2 Stepping through the code</a></h4>
+<ol>
+<li>Start the program's execution with the <code>continue</code> command. This will take you to the first breakpoint inside the program. Namely the <code>main()</code> function.</li>
+<li>Enter the main function by typing: <code>step</code></li>
+</ol>
+<p><img src="images/GDB_continue.png" alt="GDB_continue" /></p>
+<ol start="3">
+<li>Execute the <code>step</code> command again to enter the <code>hprintln!()</code> macro.</li>
+<li>Oops! We should not have done this... finish the currently executing function with the command: <code>finish</code>.</li>
+<li>Move the next Rust statement (<code>dummy_function(9);</code>) by executing the <code>next</code> command.</li>
+<li>Your execution prompt should now be on the <code>dummy_function(9);</code> statement, enter the function with the command <code>step</code>.</li>
+</ol>
+<h4 id="23-examining-the-code"><a class="header" href="#23-examining-the-code">2.3 Examining the code</a></h4>
+<ol>
+<li>Print the value of the input argument <code>arg</code> with the command <code>print arg</code>. This should provide you with the value 9.</li>
+<li>Print the content of the core's registers by executing the command: <code>info registers</code>. You should be able to see that the value of <code>r0</code> is set to nine. This is in accordance with the Arm procedure call standard. The first four arguments of a function will be saved in r0 to r3.</li>
+</ol>
+<p><img src="images/info_registers.png" alt="info_registers" /></p>
+<ol start="3">
+<li>Execute the <code>let x = arg + 1976;</code> statement with the <code>step</code> command.</li>
+<li>Find out the address on the stack of the variable <code>x</code> with the command: <code>print &amp;x</code>.</li>
+<li>Set a watchpoint on the variable x with the command: <code>watch x</code>; Thereby insuring that the program's execution will pause as soon as <code>x</code> is accessed.</li>
+<li>Run the program until the next breakpoint or watchpoint with the command: <code>continue</code>. This should cause the program to stop on the next line where x is being updated.</li>
+<li>If you wanted to know what are the local variables visible in the current scope, you can execute the command: <code>info locals</code>. This will help you when setting watchpoints inside your code.</li>
+</ol>
+<h4 id="24-debugging-an-exception"><a class="header" href="#24-debugging-an-exception">2.4 Debugging an exception</a></h4>
+<ol>
+<li>Move the function call <code>cause_hardfault</code> by executing the <code>continue</code> command.</li>
+<li>Once there, enter the body of the function with a <code>step</code> command.</li>
+<li>This should now get you to the statement <code>asm::udf()</code>. This is a function that will eventually cause an undef instruction to be executed. Enter the <code>asm::udf()</code> function with the <code>step</code> commnand.</li>
+<li>Now that we are inside the <code>udf()</code> function, lets proceed one assembly instruction at a time with the command: <code>stepi</code>.</li>
+<li>If you scroll-up the GDB window, you should see and assembly code section. Each time we execute <code>stepi</code> we will move by one instruction. Execute <code>stepi</code> until the <code>bl</code> instruction gets executed.</li>
+<li>After the excution of the <code>bl</code> branch instruction you should now be reaching an <code>udf</code> instruction.</li>
+<li>Enter the command: <code>disassemble</code> to print the assembly code you are currently executing and take note of the address of the <code>udf</code> instruction inside the program's memory.</li>
+<li>Ready? this is going to hurt a little... Execute <code>stepi</code> once more to cause an undefined instruction fault.</li>
+<li>We are now inside the <code>HardFault()</code> handler. Once again we can execute <code>info registers</code> to get a look at the values of the core's registers. Alternatively, we could single out individual registers with a command such as: <code>print $sp</code>. However, this isn't of much use to us since what we need to know, is the processor's context at the time of the exception to have a chance of understanding why are we here?</li>
+<li>Put a breakpoint on the line of the <code>loop {}</code> statement inside the <code>HardFault</code> handler. You can do that with the command: <code>break main.rs:LINE_NUMBER</code>.</li>
+<li>Continue the program's execution until you are all the way to the <code>loop {}</code> statement. You can now examine the exception frame dump inside the <code>LogWatch</code> terminal. If you pay attention to the stack saved value of PC (also called the RETURN_VALUE), this will indicate where is the program is coming from. In our case, the undefined instruction. At last! we have found our trouble maker.</li>
+</ol>
+<h4 id="25-custom-macro-creation"><a class="header" href="#25-custom-macro-creation">2.5 Custom macro creation</a></h4>
+<ol>
+<li>Basic macros can be crated using the <code>define</code> command, enter the following script:</li>
+</ol>
+<pre><code class="language-console">define dis
+disassemble $arg0
+end
+</code></pre>
+<ol start="2">
+<li>Execute the newly created script with the command: <code>dis</code> followed by the address found inside PC (RETURN_ADDRESS) in the previous step. This should take you straight to the part of the code that caused the fault.</li>
+</ol>
+<h2 id="part-3-profiling"><a class="header" href="#part-3-profiling">Part 3: Profiling</a></h2>
+<h3 id="aims-2"><a class="header" href="#aims-2">Aims</a></h3>
+<p>We are going to look at how we can get metrics from our code's execution in order to perform to basic profiling.</p>
+<h3 id="background-2"><a class="header" href="#background-2">Background</a></h3>
+<p>Cortex-M processors include several built-in (core) peripherals to help with debugging and profiling. One of these is the Data Watchpoint and Trace (DWT) peripheral. It features a cycle counter that increments on every clock cycle, and you can access its count through the 32-bit <code>CYCCNT</code> register in the <code>DWT</code>.</p>
+<h3 id="actions-1"><a class="header" href="#actions-1">Actions</a></h3>
+<h4 id="31-capturing-the-debug-control-block-and-the-data-watchpoint-and-trace-unit"><a class="header" href="#31-capturing-the-debug-control-block-and-the-data-watchpoint-and-trace-unit">3.1 Capturing the Debug Control Block and the Data Watchpoint and Trace Unit</a></h4>
+<p><em>Note</em>: Those steps are related to the [TODO 3.1] sections in the code.</p>
+<p>The debug logic is logically grouped inside a <code>DCB</code>. This Block needs to be enabled before we can use the various features of the DWT unit.</p>
+<ol>
+<li>Navigate the <code>Part_3</code> directory and open the <code>src/main.rs</code> file.</li>
+<li>Get access to the core peripherals from the <code>cortex-m crate</code> with the statement:</li>
+</ol>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>let cp = cortex_m::Peripherals::take().unwrap();
+<span class="boring">}</span></code></pre></pre>
+<ol start="3">
+<li>Capture both the Debug Control Block and the Data Watchpoint and Trace unit with the two statements:</li>
+</ol>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>let mut dcb = cp.DCB;
+let mut dwt = cp.DWT;
+<span class="boring">}</span></code></pre></pre>
+<h4 id="32-enabling-the-dcb-and-the-dwt"><a class="header" href="#32-enabling-the-dcb-and-the-dwt">3.2 Enabling the DCB and the DWT.</a></h4>
+<p><em>Note</em>: Those steps are related to the [TODO 3.2] sections in the code.</p>
+<ol>
+<li>Go to the following web-page and find-out the function needed to <strong>enable</strong> the DCB:</li>
+</ol>
+<pre><code class="language-console">https://docs.rs/cortex-m/0.7.7/cortex_m/peripheral/struct.DCB.html
+</code></pre>
+<ol start="2">
+<li>Enable the DCB inside the code.</li>
+<li>Go to the following web-page and find-out the function needed to <strong>enable</strong> the cycle counter element from the DWT.</li>
+</ol>
+<pre><code class="language-console">https://docs.rs/cortex-m/0.7.7/cortex_m/peripheral/struct.DWT.html
+</code></pre>
+<ol start="4">
+<li>Enable the cycle counter inside the code.</li>
+</ol>
+<h4 id="33-profiling-individual-functions"><a class="header" href="#33-profiling-individual-functions">3.3 Profiling individual functions</a></h4>
+<p><em>Note</em>: Those steps are related to the [TODO 3.3] sections in the code.</p>
+<p>A simple way to establish how much relative time does it take for functions to execute we can sample the value of the cycle counter as we enter the function and again as we leave it. By subtracting those two values we will get an information about the execution time of a function.</p>
+<ol>
+<li>Locate the function <code>do_task_a()</code> inside the <code>main.rs</code> file.</li>
+<li>At the start of the function, create a variable that holds a sample of the value of the <code>DWT::cycle_count()</code>.</li>
+<li>At the end of the same function subtract the the original cycle count value form the current <code>DWT::cycle_count()</code> value.</li>
+<li>Return the result of that subtraction.</li>
+<li>Perform the steps 1 to 4 for the <code>do_task_b()</code> function.</li>
+</ol>
+<h3 id="34-running-the-code-and-making-sense-of-the-results"><a class="header" href="#34-running-the-code-and-making-sense-of-the-results">3.4 Running the code and making sense of the results</a></h3>
+<ol>
+<li>Save all the files and execute the command: <code>./run_me.sh</code>.</li>
+</ol>
+<p><em>Note</em>: The PicSimLab application should be in "<strong>Running...</strong>" mode and NOT in "Waiting for GDB..." mode. If it is currently in "Waiting for GDB..." mode, disable "Wait for GDB (-)" option inside the "Config Qemu" window.</p>
+<ol start="2">
+<li>Observe the printed results inside the <code>LogWatch</code> window.</li>
+</ol>
+<p>This should give a cycle count for the execution of both functions. However you may notice that those numbers of cycles does not seem to correlate with and expected number of CPU cycles.
+Why could this be the case? Well, this is the nature of instruction set simuilators and or emulators. These virtual models are notoriously non-cycle accurate and for good reasons too. Cycle accuracy comes at a huge expense in processing time; Meaning that we could not reasonable expect to run complex software on a cycle accurate model as it would take too long to simulate. Consequently, those models are functionally accurate and cycle approximate.
+Of course, if you repeated the same experience on a real blue-pill hardware board, this time, you would get the real values giving us the outcome we were looking for.</p>
+
+                        </div>
+                        <div class="sidetoc">
+                            <nav class="pagetoc"></nav>
+                        </div>
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="03_embedded-software-development.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="05_mixing-rust-with-c.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="03_embedded-software-development.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="05_mixing-rust-with-c.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/pagetoc.js"></script>
+
+
+    </div>
+    </body>
+</html>

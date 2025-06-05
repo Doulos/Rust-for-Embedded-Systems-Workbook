@@ -1,0 +1,737 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Memory Management - Rust for Embedded Systems</title>
+
+
+        <!-- Custom HTML head -->
+        
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+        <link rel="stylesheet" href="css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/pagetoc.css">
+
+    </head>
+    <body class="sidebar-visible no-js">
+    <div id="body-container">
+        <!-- Provide site root to javascript -->
+        <script>
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "navy" : "light";
+        </script>
+
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            var theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            var html = document.querySelector('html');
+            html.classList.remove('light')
+            html.classList.add(theme);
+            var body = document.querySelector('body');
+            body.classList.remove('no-js')
+            body.classList.add('js');
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            var body = document.querySelector('body');
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            body.classList.remove('sidebar-visible');
+            body.classList.add("sidebar-" + sidebar);
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <div class="sidebar-scrollbox">
+                <ol class="chapter"><li class="chapter-item expanded "><a href="01_tool-chains.html"><strong aria-hidden="true">1.</strong> Tool Chains</a></li><li class="chapter-item expanded "><a href="02_project-configuration-and-hardware-platforms.html"><strong aria-hidden="true">2.</strong> Project Configuration and Hardware Platforms</a></li><li class="chapter-item expanded "><a href="03_embedded-software-development.html"><strong aria-hidden="true">3.</strong> Embedded Software Development</a></li><li class="chapter-item expanded "><a href="04_debugging-rust-code.html"><strong aria-hidden="true">4.</strong> Debugging Rust Code</a></li><li class="chapter-item expanded "><a href="05_mixing-rust-with-c.html"><strong aria-hidden="true">5.</strong> Mixing Rust with C</a></li><li class="chapter-item expanded "><a href="06_memory-management.html" class="active"><strong aria-hidden="true">6.</strong> Memory Management</a></li><li class="chapter-item expanded "><a href="07_bringing-a-baremetal-system-to-life.html"><strong aria-hidden="true">7.</strong> Bringing a Baremetal System to Life</a></li><li class="chapter-item expanded "><a href="08_rust-compiler-and-linker-optimisations.html"><strong aria-hidden="true">8.</strong> Rust Compiler and Linker Optimisations</a></li><li class="chapter-item expanded "><a href="09_concurrency-and-executors.html"><strong aria-hidden="true">9.</strong> Concurrency and Executors</a></li></ol>
+            </div>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <!-- Track and set sidebar scroll position -->
+        <script>
+            var sidebarScrollbox = document.querySelector('#sidebar .sidebar-scrollbox');
+            sidebarScrollbox.addEventListener('click', function(e) {
+                if (e.target.tagName === 'A') {
+                    sessionStorage.setItem('sidebar-scroll', sidebarScrollbox.scrollTop);
+                }
+            }, { passive: true });
+            var sidebarScrollTop = sessionStorage.getItem('sidebar-scroll');
+            sessionStorage.removeItem('sidebar-scroll');
+            if (sidebarScrollTop) {
+                // preserve sidebar scroll position when navigating via links within sidebar
+                sidebarScrollbox.scrollTop = sidebarScrollTop;
+            } else {
+                // scroll sidebar to current active section when navigating via "next/previous chapter" buttons
+                var activeSection = document.querySelector('#sidebar .active');
+                if (activeSection) {
+                    activeSection.scrollIntoView({ block: 'center' });
+                }
+            }
+        </script>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Rust for Embedded Systems</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <div class="content-wrap">
+                            <h1 id="memory-management"><a class="header" href="#memory-management">Memory Management</a></h1>
+<h2 id="part-1-experiencing-stack-overflows"><a class="header" href="#part-1-experiencing-stack-overflows">Part 1: Experiencing stack overflows</a></h2>
+<h3 id="aims"><a class="header" href="#aims">Aims</a></h3>
+<p>In this exercise we will look at the dangers of stack overflows in an application.</p>
+<h3 id="background"><a class="header" href="#background">Background</a></h3>
+<p>Although the Rust language is an intrinsically memory safe language, it cannot cater for the hardware limitations of a system. In other words, stack resources are finite and due to the dynamic nature of stack allocation, a Rust compiler cannot foresee how much stack would be needed at run-time. Practically, this means that it is possible to write rust code that will crash due to a stack overflow.</p>
+<p>In this example we will study the implementation of a recursive function that allocates large arrays on the stack each time it is called. This function looks as such:</p>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>fn factorial(n: u32) -&gt; u32 {
+    // Allocate and initialize two kilobytes of stack memory to provoke stack overflow
+    let use_stack: [u8; 2048] = [0xAA; 2048];
+
+    match n {
+        0 | 1 =&gt; 1,
+        _ =&gt; n * factorial(n - 1),
+    }
+}
+<span class="boring">}</span></code></pre></pre>
+<p>The <code>use_stack</code> variable is filled with a different content each time the function is recursively called. As a reminder, the stack region, starts at the top of the RAM region defined inside the <code>memory.x</code> file and grows down in the address range as new values are added to it.</p>
+<p>We can create an artificial <code>DATA</code> as a mutable static value and place it in the <code>.data</code> section of the memory. In the lectures we have seen that traditionally, the <code>.data</code> section is placed in RAM, just above the code sections (<code>.text</code>).</p>
+<p>Ideally, the stack will never grow far enough to get to the location of the <code>DATA</code> value inside the memory.</p>
+<p>Well, you might have already guessed what we are about to do? Yes indeed, we are going to make this happen and as a result, we will overwrite valid values inside the <code>DATA</code> array with values from the stack.</p>
+<p>The static DATA array is defined as:</p>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>const PATTERN: u32 = 0xdeadbeef;
+
+// initialize some RAM to a known 2K byte pattern
+#[used]
+#[unsafe(link_section = ".data")]
+static mut DATA: [u32; 512] = [PATTERN; 512];
+<span class="boring">}</span></code></pre></pre>
+<p>Two attributes are used to insure that the data does not get optimised away and is placed where we want it to be in memory. This way, our example will always behave as we want it to, post compile/link operations.</p>
+<p>Lastly, for good measure, we are going to add to stack overflow check in the code to help us debug it. Inside the previously shown <code>factorial()</code> function, we will have the following additional code:</p>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>if unsafe { DATA.last() } != Some (&amp;PATTERN) {
+    // DATA never gets updated so this code should never execute
+    loop {}
+}
+<span class="boring">}</span></code></pre></pre>
+<p>Here we are checking that, at no point during the execution of the code, the last value of the static DATA array gets changed form <code>0xdeadbeef</code>.</p>
+<h3 id="actions"><a class="header" href="#actions">Actions</a></h3>
+<h4 id="11-run-with-a-working-application"><a class="header" href="#11-run-with-a-working-application">1.1 Run with a working application</a></h4>
+<ul>
+<li>Take a look at the <code>Part_1/src/main.rs</code> file to familiarise yourself with the code</li>
+</ul>
+<p><em>Note</em>: Pay attention to the factorial function call from within the <code>main()</code> function. It is currently set to 5. This means that for now, from a quick back of an envelope calculation we can determine that we should not get an overflow: (20KB[MEMORY] - 2KB[DATA] - &gt;10KB[STACK]).</p>
+<ul>
+<li>Build the application with:</li>
+</ul>
+<pre><code>cargo build
+</code></pre>
+<p>For this exercise, we will need a processor with an MPU such as the STM32F405RGT6, used on the NetDuino Plus 2 board.</p>
+<ul>
+<li>Start the processor emulator:</li>
+</ul>
+<pre><code class="language-console">qemu-system-arm \
+    -cpu cortex-m4 \
+    -machine netduinoplus2 \
+    -nographic \
+    -kernel target/thumbv7em-none-eabihf/debug/factorial-stack-overflow \
+    -s \
+    -S \
+    -semihosting-config enable=on
+</code></pre>
+<p><em>Note</em>: The details of the command line are:</p>
+<p><strong>qemu-system-arm</strong></p>
+<p>This is the QEMU executable for simulating ARM-based systems.</p>
+<p><strong>cpu cortex-m4</strong></p>
+<p>Specifies the CPU model to emulate. Here, it's set to "cortex-m4".</p>
+<p><strong>machine netduinoplus2</strong></p>
+<p>Defines the virtual hardware model to use. The "netduinoplus2" is a specific type of development board that QEMU can emulate.</p>
+<p><strong>nographic</strong></p>
+<p>Runs QEMU without a graphical interface, using the console instead for input and output. This is typical for embedded systems simulation where no display output is needed.</p>
+<p><strong>kernel target/thumbv7em-none-eabihf/debug/factorial-stack-overflow</strong></p>
+<p>Specifies the path to the binary to be executed on the emulated machine.</p>
+<p><strong>s</strong></p>
+<p>Shorthand for -gdb tcp::1234, which starts a GDB server on TCP port 1234. This allows you to connect a GDB debugger to this QEMU instance for debugging the firmware.</p>
+<p><strong>S</strong></p>
+<p>Stops the CPU at startup and waits for a debugger to connect before beginning execution. This is useful for debugging from the very start of the firmware's execution.</p>
+<p><strong>semihosting-config enable=on</strong></p>
+<p>Enables semihosting operations. Semihosting is a mechanism for ARM Cortex-M processors to communicate I/O operations (like printf or file access) to the host machine (the computer running QEMU).</p>
+<ul>
+<li>Inside a different terminal window, invoke GDB with:</li>
+</ul>
+<pre><code>gdb-multiarch target/thumbv7em-none-eabihf/debug/factorial-stack-overflow
+</code></pre>
+<ul>
+<li>Inside GDB, connect to the board:</li>
+</ul>
+<pre><code class="language-console">target extended-remote localhost:1234
+</code></pre>
+<p><em>Note</em>: At this point in time, the program should be inside the reset handler. The code you can see at point is of no relevance.</p>
+<ul>
+<li>Set a breakpoint on the line where the <code>loop {}</code> statement is located within the <code>main()</code> function. This is in essence, the end of the program.</li>
+</ul>
+<pre><code class="language-console">break main.rs:lineNumber
+</code></pre>
+<ul>
+<li>Run the program with the command:</li>
+</ul>
+<pre><code class="language-console">continue
+</code></pre>
+<p><em>Note</em>: You should see that the executable hit the infinite loop statement, bellow the call to factorial. This tells us that the factorial call worked without any issues.</p>
+<ul>
+<li>You can now close the QEMU emulator by pressing the keys <code>Ctrl+a</code> to get to the (qemu) prompt then type <code>quit</code> and press <code>enter</code>. On the gdb side, just type <code>quit</code> and press <code>enter</code> to leave the debugger.</li>
+</ul>
+<h4 id="12-breaking-things"><a class="header" href="#12-breaking-things">1.2 Breaking things</a></h4>
+<p>We have seen that the application works as expected in the previous step. We will now alter the argument of the <code>factorial()</code> calls from 5 to 9.</p>
+<p>Once again, a quick finger in the wind estimate tells us that the stack should collide with the data array (20KB[MEMORY] - 2KB[DATA] - &gt;18KB[STACK]).</p>
+<ul>
+<li>Edit the <code>/src/main.rs</code> file and change the line <code>let result = factorial(5)</code> to <code>let result = factorial(9)</code></li>
+<li>Build the application with:</li>
+</ul>
+<pre><code>cargo build
+</code></pre>
+<ul>
+<li>Examine the content of memory used by the mutable static DATA array with the command:</li>
+</ul>
+<pre><code class="language-console">arm-none-eabi-objdump -s --section .data target/thumbv7em-none-eabihf/debug/factorial-stack-overflow
+</code></pre>
+<ul>
+<li>
+<p>Take note of the start and end address of this array content. This will be important when we will want to check for a stack overflow at run-time.</p>
+</li>
+<li>
+<p>Start the processor emulator:</p>
+</li>
+</ul>
+<pre><code class="language-console">qemu-system-arm \
+    -cpu cortex-m4 \
+    -machine netduinoplus2 \
+    -nographic \
+    -kernel target/thumbv7em-none-eabihf/debug/factorial-stack-overflow \
+    -s \
+    -S \
+    -semihosting-config enable=on
+</code></pre>
+<ul>
+<li>Invoke GDB with:</li>
+</ul>
+<pre><code>gdb-multiarch target/thumbv7em-none-eabihf/debug/factorial-stack-overflow
+</code></pre>
+<ul>
+<li>Inside GDB, connect to the board:</li>
+</ul>
+<pre><code class="language-console">target extended-remote localhost:1234
+</code></pre>
+<ul>
+<li>Set a breakpoint on the line where the <code>loop {}</code> statement is located within the <code>factorial()</code> function. If our program was working properly, this line should never be reached!</li>
+</ul>
+<pre><code class="language-console">break main.rs:lineNumber
+</code></pre>
+<ul>
+<li>Run the program with the command:</li>
+</ul>
+<pre><code class="language-console">continue
+</code></pre>
+<p><em>Note</em>: You see that the executable is stuck in the infinite loop part of the factorial function. Since the value of DATA is never changed post initialisation, that loop statement should never be reached! This happens because the value of the last element of the DATA array has been overwritten by the stack.</p>
+<ul>
+<li>
+<p>Press <code>Ctrl+c</code> to get out of the infinite loop</p>
+</li>
+<li>
+<p>Examine the content of memory with the command:</p>
+</li>
+</ul>
+<pre><code class="language-console">x/1024x 0x20000000
+</code></pre>
+<pre><code>...
+0x20000650   0xdeadbeef  0xdeadbeef  0xdeadbeef  0xdeadbeef
+0x20000660   0xdeadbeef  0xdeadbeef  0xdeadbeef  0xdeadbeef
+0x20000670   0xdeadbeef  0xdeadbeef  0x200007fc  0x08000534
+0x20000680   0x20000ed8  0x08000538  0x200006b0  0x08000371
+0x20000690   0xdeadbeef  0x08000538  0x20000ed8  0x00adbeef
+0x200006a0   0x20000ed8  0x08000538  0x20000ed8  0x08000538
+0x200006b0   0x200006c0  0x08000315  0x20000ed8  0x08000538
+0x200006c0   0x20000ee0  0x08000295  0xdeadbeef  0xdeadbeef
+0x200006d0   0x00000001  0xdeadbeef  0xaaaaaaaa  0xaaaaaaaa
+0x200006e0   0xaaaaaaaa  0xaaaaaaaa  0xaaaaaaaa  0xaaaaaaaa
+0x200006f0   0xaaaaaaaa  0xaaaaaaaa  0xaaaaaaaa  0xaaaaaaaa
+... 
+</code></pre>
+<p><em>Note</em>: By scrolling up and down the memory content you should see that parts of the DATA array have been overwritten by values from the stack (here, 0xaaaaaaaa and others).</p>
+<p>This is bad news. Not only we are corrupting data but worst still, we do not get any errors triggered!</p>
+<h2 id="part-2-fixing-the-stack-overflow-with-flip-link"><a class="header" href="#part-2-fixing-the-stack-overflow-with-flip-link">Part 2: Fixing the stack overflow with flip-link</a></h2>
+<h3 id="aims-1"><a class="header" href="#aims-1">Aims</a></h3>
+<p>We will now propose a first solutions using flip-link to remediate the problem.</p>
+<h3 id="background-1"><a class="header" href="#background-1">Background</a></h3>
+<p>flip-link is a linker wrapper that helps manage stack overflows more gracefully in embedded applications. Typically, the linker places the stack at the top of the RAM region, and it grows downwards. If a stack overflow occurs, it can corrupt the the content of the <code>.bss</code> and <code>.data</code> sections located at the bottom of the RAM region. This would lead to unpredictable behavior. flip-link flips the layout such that the .data and <code>.bss</code> section start at the top of the RAM region and the stack is placed directly bellow. With this memory layout, if the stack overflows, it will reach the code region that is generally read-only, thereby causing a fault.</p>
+<h3 id="action"><a class="header" href="#action">Action</a></h3>
+<h4 id="21-observing-memory-layout-before-flip-link"><a class="header" href="#21-observing-memory-layout-before-flip-link">2.1 Observing memory layout before flip-link</a></h4>
+<ul>
+<li>Navigate the <code>Part_2</code> exercise directory</li>
+<li>Build the application with:</li>
+</ul>
+<pre><code>cargo build
+</code></pre>
+<h4 id="22-analyse-the-memory-layout"><a class="header" href="#22-analyse-the-memory-layout">2.2 Analyse the memory layout</a></h4>
+<ul>
+<li>List all of the symbols inside the image file:</li>
+</ul>
+<pre><code class="language-console">arm-none-eabi-nm target/thumbv7em-none-eabihf/debug/factorial-stack-overflow &gt; nm.txt
+</code></pre>
+<ul>
+<li>Inside the generated report file <code>nm.txt</code>, locate the following symbols and record their address:</li>
+</ul>
+<pre><code>_stack_start
+
+__ebss
+__sbss
+
+__edata
+__sdata
+
+__erodata
+__srodata
+
+__etext
+__stext
+</code></pre>
+<p><em>Note</em>: From this log, you can determine that a growing stack can overflow into the <code>bss</code> and then <code>data</code> sections, silently corrupting those values until it reaches the <code>rodata</code> section, eventually causing a memory fault as the processor tries to write inside read-only memory.</p>
+<h4 id="23-integrating-flip-link"><a class="header" href="#23-integrating-flip-link">2.3 Integrating flip-link</a></h4>
+<ul>
+<li>Add flip-link to your tool chain</li>
+</ul>
+<pre><code class="language-console">cargo install flip-link
+</code></pre>
+<ul>
+<li>
+<p>Open the <code>.cargo/config.toml</code> file</p>
+</li>
+<li>
+<p>Change this command line argument:</p>
+</li>
+</ul>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>rustflags = [
+  "-C", "link-arg=-Tlink.x",
+]
+<span class="boring">}</span></code></pre></pre>
+<p>With this one:</p>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>rustflags = [
+  "-C", "link-arg=-Tlink.x",
+  "-C", "linker=flip-link", # adds stack overflow protection
+]
+<span class="boring">}</span></code></pre></pre>
+<ul>
+<li>Re-compile and link the application with:</li>
+</ul>
+<pre><code class="language-console">cargo clean
+cargo build
+</code></pre>
+<ul>
+<li>Analyse the memory layout in the same way as you did in the previous step of this exercise, Listing the address for all of the previously recorded symbols.</li>
+</ul>
+<pre><code>__ebss
+__sbss
+
+__edata
+__sdata
+
+_stack_start
+
+__erodata
+__srodata
+
+__etext
+__stext
+</code></pre>
+<ul>
+<li>What do you see as a major change in the memory layout? In your opinion, what will happen as soon as the application experiences a stack overflow?</li>
+</ul>
+<p>This laboratory demonstrated a pragmatic option for creating a implicit stack boundary by causing an overflow into the flash region of the memory map. Nevertheless, at times, a simple boundary like this one isn't sufficient. For instance when you have multiple tasks running inside an operating system, each of these tasks requires its own stack with its own boundaries.</p>
+<p>In the next part of this laboratory we will explore the use of a memory protection unit and the use of a <code>Vec</code>-like type in a <code>no_std</code> environment.</p>
+<h2 id="part-3-using-a-hardware-memory-protection-unit"><a class="header" href="#part-3-using-a-hardware-memory-protection-unit">Part 3: Using a hardware Memory Protection Unit</a></h2>
+<h3 id="aims-2"><a class="header" href="#aims-2">Aims</a></h3>
+<p>Finally, we will look at using a memory protection unit as a way to protect ourselves from a stack overflow.</p>
+<h3 id="background-2"><a class="header" href="#background-2">Background</a></h3>
+<p>There is yet another way to generate a fault on stack overflows. This time, using hardware features of the processor. Some processors have a unit called the MPU. This unit is used to define the attributes of various memory regions. We can define a region bellow the stack as NO ACCESS; This way, if the program tries to make an access bellow the stack's limit, we will get a fault.</p>
+<p>The minimum size for a region in a Cortex-M is 32 bytes and the base address of a memory region has to be aligned to the size of the region (powers of two).</p>
+<p>Configuring an MPU could be done using HALs however, due to the scarcity of these HALs, this is generally done via either a PAC or register-level access. Both methods use unsafe code. For this exercise, we are going to use register-level access since, the use of Rust's PACs is demonstrated in other exercises.</p>
+<p>The steps for configuring an MPU differ from one processor to another. In this example we are using a Cortex-M4 with an MPU. In this context, here are the general configuration steps:</p>
+<ol>
+<li>Disable the MPU</li>
+<li>Select a region (out of 8) to configure</li>
+<li>Set a region base address aligned to the region's size</li>
+<li>Set the attributes for the selected region</li>
+</ol>
+<p>This process is repeated until all desired regions are configured. Once done, we need to:</p>
+<ol>
+<li>Enable the MPU</li>
+<li>Provide processor's instruction and data synchronisations</li>
+</ol>
+<p>Regions have an intrinsic priority scheme based on their number (index). In other words, when memory regions' definition overlap, the region with the highest index (0..7) overrides the settings of regions with lower indexes.
+This is useful to us since we would like to overlay a NO ACCESS region on top of our RAM region to create a stack limit.</p>
+<p>Here is the proposed memory layout based on the work we have already done in the previous steps. A new stack limit region is now placed at an arbitrary address: <code>0x200037F8</code>. This will allow us to witness that the application is working for a short amount of time before we will get a memory fault.</p>
+<pre><code>                ▲ 0xFFFFFFFF ┌─────────────────┐                     
+                │            │                 │                     
+                │            │                 │                     
+                │            │                 │                     
+       Region 0 │            └─────────────────┘                     
+         4 GB   │                                                    
+                │           ─────────────────────                    
+                │                                                    
+             ▲  │            ┌─────────────────┐                     
+             │  │            │                 │                     
+             │  │            │                 │                     
+             │  │            │                 │                     
+             │  │ 0x20005000 ├─────────────────┤                     
+             │  │            │                 │ .BSS   ▲            
+             │  │            ├─────────────────┤        │            
+    Region 2 │  │            │    0xDEADBEEF   │ .DATA  │            
+      32KB   │  │            ├────────┬────────┤        │            
+             │  │            │        │        │ STACK  │            
+             │  │            │        │        │        │            
+             │  │            │        ▼        │        │            
+             │  │            │                 │        │ 20KB (RAM) 
+          ▲  │  │            ├─────────────────┤        │     
+ Region 3 │  │  │            │    NO ACCESS    │        │            
+    32B   │  │  │ 0x200037F8 ├─────────────────┤        │            
+             │  │            │                 │        │            
+             │  │            │                 │        │            
+             │  │            │                 │        │            
+             │  │ 0x20000000 └─────────────────┘        │            
+                │                                                    
+                │           ─────────────────────                    
+                │                                                    
+             ▲  │            ┌─────────────────┐                     
+             │  │            │                 │        ▲            
+    Region 1 │  │            │                 │ .TEXT  │            
+       1MB   │  │            │                 │        │ 1MB (FLASH)
+             │  │ 0x08000000 ├─────────────────┤        │            
+                │            │                 │                     
+                │            │                 │                     
+                │ 0x00000000 └─────────────────┘                     
+</code></pre>
+<p>For this exercise, each of the memory regions' configuration will be pushed into an <code>ArrayVec</code> variable. This variable will then be sent to a generic MPU configuration function that will assign these settings directly onto the MPU registers using unsafe regisstackster accesses.</p>
+<h3 id="actions-1"><a class="header" href="#actions-1">Actions</a></h3>
+<h4 id="31-adding-arrayvec-to-the-project"><a class="header" href="#31-adding-arrayvec-to-the-project">3.1 Adding arrayvec to the project</a></h4>
+<ul>
+<li>
+<p>Navigate to the <code>Part_3</code> exercise directory</p>
+</li>
+<li>
+<p>Inside the <code>Cargo.toml</code> add the following line:</p>
+</li>
+</ul>
+<pre><code class="language-toml">arrayvec = { version = "0.7.4", default-features = false }
+</code></pre>
+<p><em>Note</em>: This will allow us to create arrayvec later on in the code.</p>
+<h4 id="32-providing-the-mpu-configuration"><a class="header" href="#32-providing-the-mpu-configuration">3.2 Providing the MPU configuration</a></h4>
+<ul>
+<li>
+<p>Towards the top of the <code>src/main.rs</code> file, add the use clause for the <code>ArrayVec</code> type inside the <code>arrayvec</code> create</p>
+</li>
+<li>
+<p>Add the constant definitions for the MPU's attributes:</p>
+</li>
+</ul>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>const ARM_MPU_REGION_SIZE_32B: u32 = 0x04 &lt;&lt; 1;
+const ARM_MPU_REGION_SIZE_32KB: u32 = 0x0E &lt;&lt; 1;
+const ARM_MPU_REGION_SIZE_1MB: u32 = 0x13 &lt;&lt; 1;
+const ARM_MPU_REGION_SIZE_4GB: u32 = 0x1F &lt;&lt; 1;
+
+const ARM_MPU_AP_NONE: u32 = 0x0 &lt;&lt; 24;
+const ARM_MPU_AP_FULL: u32 = 0x3 &lt;&lt; 24;
+const ARM_MPU_AP_RO: u32 = 0x6 &lt;&lt; 24;
+
+const ARM_MPU_ACCESS_NORMAL: u32 = 0x8 &lt;&lt; 16; // Non cached, non shared
+const ARM_MPU_EXEC_NEVER: u32 = 0x1 &lt;&lt; 28;
+<span class="boring">}</span></code></pre></pre>
+<ul>
+<li>Add a struct type used to define a region's configuration called <code>RegionConfig</code> with the following fields:</li>
+</ul>
+<p><code>region_number</code> of type u32</p>
+<p><code>base_addr</code> of type u32</p>
+<p><code>attributes</code> of type u32</p>
+<p>The configuration procedure for the MPU is very core specific and can be fairly error prone. For this reason we will provide you with the code for this function.</p>
+<ul>
+<li>Add the mpu copnfiguration function</li>
+</ul>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>fn configure_mpu(regions: &amp;ArrayVec&lt;RegionConfig, 8&gt;) {
+    unsafe {
+        let mpu = &amp;*MPU::PTR;
+
+        // Disable the MPU during configuration
+        mpu.ctrl.write(0);
+
+        for region in regions {
+            // Select region number
+            mpu.rnr.write(region.region_number);
+            // Set region base address
+            mpu.rbar.write(region.base_addr &amp; 0xFFFFFFE0);
+            // Set size, access permissions, and other attributes
+            mpu.rasr.write(region.attributes | 1);
+        }
+
+        // Enable the MPU 
+        mpu.ctrl.write(1);
+
+        // Ensure changes take effect immediately
+        dsb();
+        isb();
+    }
+}
+<span class="boring">}</span></code></pre></pre>
+<ul>
+<li>Inside the <code>main()</code> function, add a mutable variable of type ArrayVec called <code>regions</code> containing elements of type RegionConfig and a maximum size of 8</li>
+</ul>
+<p><em>Note</em>: An ArrayVec value definition looks like this:</p>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>let mut variable_name = ArrayVec::&lt;elements_type, max_number_of_elements&gt;::new();
+<span class="boring">}</span></code></pre></pre>
+<ul>
+<li>Add the configuration values inside the <code>regions</code> variable using the <code>push()</code> method</li>
+</ul>
+<p><em>Note(1)</em>: As an example, here is how to create region 0:</p>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>// Region 0 (never execute code, no-access, normal memory kind, size of 4GB)
+regions.push(RegionConfig {
+    region_number: 0,
+    base_addr: 0x0,
+    attributes: (ARM_MPU_EXEC_NEVER
+        | ARM_MPU_AP_NONE
+        | ARM_MPU_ACCESS_NORMAL
+        | ARM_MPU_REGION_SIZE_4GB),
+});
+<span class="boring">}</span></code></pre></pre>
+<p><em>Note(2)</em>:</p>
+<p>Region 1 is the FLASH region with:</p>
+<p><strong>region number</strong>:  1</p>
+<p><strong>base address</strong>:   0x08000000</p>
+<p><strong>attributes</strong>:     ARM_MPU_AP_RO, ARM_MPU_ACCESS_NORMAL, ARM_MPU_REGION_SIZE_1MB</p>
+<p>Region 2 is the RAM region with:</p>
+<p><strong>region number</strong>:  2</p>
+<p><strong>base address</strong>:   0x20000000</p>
+<p><strong>attributes</strong>:     ARM_MPU_EXEC_NEVER, ARM_MPU_AP_FULL, ARM_MPU_ACCESS_NORMAL, ARM_MPU_REGION_SIZE_32KB</p>
+<p>Region 3 is the stack limit region with:</p>
+<p><strong>region number</strong>:  3</p>
+<p><strong>base address</strong>:   0x200037F8</p>
+<p><strong>attributes</strong>:     ARM_MPU_EXEC_NEVER, ARM_MPU_AP_NONE, ARM_MPU_ACCESS_NORMAL, ARM_MPU_REGION_SIZE_32B</p>
+<ul>
+<li>Add a call to the <code>configure_mpu()</code> function passing the <code>regions</code> variable <strong>by reference (borrow)</strong></li>
+</ul>
+<p>We have now completed the changes required to configure an MPU with a base region (catch all), a FLASH region containing the code/read-only section, a RAM region containing the read/write data, zero initialised data and the stack.
+It goes without saying that these MPU definitions have to broadly concur with the content of the linker script found in <code>memory.x</code>.</p>
+<h4 id="33-building-the-mpu-application"><a class="header" href="#33-building-the-mpu-application">3.3 Building the MPU application</a></h4>
+<ul>
+<li>Launch the build process with:</li>
+</ul>
+<pre><code>cargo build
+</code></pre>
+<ul>
+<li>Examine the location of the various data, bss, stack, text, read-only regions with:</li>
+</ul>
+<pre><code class="language-console">arm-none-eabi-nm target/thumbv7em-none-eabihf/debug/factorial-stack-overflow
+</code></pre>
+<p><em>Note</em>: These values will differ slightly from the values we saw in the previous exercise due to the fact that we now have additional functions and data structures. Nevertheless the locations of these symbols should still agree with the content of the <code>memory.x</code> definitions.</p>
+<h4 id="34-running-the-code"><a class="header" href="#34-running-the-code">3.4 Running the code</a></h4>
+<ul>
+<li>Start the processor emulator:</li>
+</ul>
+<pre><code class="language-console">qemu-system-arm \
+    -cpu cortex-m4 \
+    -machine netduinoplus2 \
+    -nographic \
+    -kernel target/thumbv7em-none-eabihf/debug/factorial-stack-overflow \
+    -s \
+    -S \
+    -semihosting-config enable=on
+</code></pre>
+<ul>
+<li>Invoke GDB with:</li>
+</ul>
+<pre><code>gdb-multiarch target/thumbv7em-none-eabihf/debug/factorial-stack-overflow
+</code></pre>
+<ul>
+<li>Inside GDB, connect to the board:</li>
+</ul>
+<pre><code class="language-console">target extended-remote localhost:1234
+</code></pre>
+<ul>
+<li>Set a breakpoint on the <code>factorial()</code> function and the <code>HardFault()</code> function using the following semantics:</li>
+</ul>
+<pre><code class="language-console">break function_name
+</code></pre>
+<ul>
+<li>Run the program with the command: <code>continue</code> until you hit a hard fault.</li>
+</ul>
+<p><em>Note(1)</em>: When hitting the <code>HardFault()</code> breakpoint, this indicaties that the Memory Protection Unit detected an illegal access. At this point there are many things that can be done such as examining the memory content around the address inside found inside the stack pointer (<code>r13</code>/<code>msp</code>). One could also examine the values held inside the Fault Status Register and the Fault Address Register to have an explicit explanation for this error. However this is beyond the scope to this exercise.</p>
+<p><em>Note(2)</em>: There is yet another alternative to stack overflow detections that is in some ways more reliable and elegant. This requires the use of a dedicated Stack-Limit register. These type of registers are not commonly found in Arm micro-controllers; With the exception of Arm v8-M MCUs. In this exercise we used a Cortex-M4 from the Arm v7-M family; As a result the MPU is our only practical solution.</p>
+
+                        </div>
+                        <div class="sidetoc">
+                            <nav class="pagetoc"></nav>
+                        </div>
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="05_mixing-rust-with-c.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="07_bringing-a-baremetal-system-to-life.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="05_mixing-rust-with-c.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="07_bringing-a-baremetal-system-to-life.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/pagetoc.js"></script>
+
+
+    </div>
+    </body>
+</html>
