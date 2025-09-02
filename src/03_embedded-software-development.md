@@ -4,13 +4,13 @@
 
 ### Aims
 
-We will start by finding our way through the plethora of resources available for embedded software development. 
+We will start by finding our way through the plethora of resources available for embedded software development.
 
 
 ### Background
 
 When starting with embedded Rust, it is easy to get overwhelmed by the amount of documentation and code resources available. In this exercise we will navigate our way through the typical sources required for creating an embedded Rust project.
-For this exercise we intend to use the [blue-pill](https://stm32-base.org/boards/STM32F103C8T6-Blue-Pill) development board. This board features an STM32F103 MCU with a  Cortex-M3 and typical peripherals. Noticeably, the development board itself has next to nothing else on it. 
+For this exercise we intend to use the [blue-pill](https://stm32-base.org/boards/STM32F103C8T6-Blue-Pill) development board. This board features an STM32F103 MCU with a  Cortex-M3 and typical peripherals. Noticeably, the development board itself has next to nothing else on it.
 
 *TL;DR (not)*
 
@@ -56,7 +56,7 @@ To configure a specific pin, like PC13, you need to modify the relevant configur
 
 After a reset, the I/O ports are typically configured in Input Floating mode. To use PC13 to drive an LED, we need to configure it as an output. LEDs are often connected between the pin and the positive supply voltage (VDD), meaning the pin needs to be driven low to turn the LED on (active low). This setup requires an **open-drain output** configuration. The STMicroelectronics RM0008 document indicates that the configuration bits (`CNF[1:0]` and `MODE[1:0]`) within the `CRH` register control both the output mode (e.g., 2MHz or 50MHz speed) and the output configuration (push-pull or open-drain). This, in practice means that we will have to write a specific 4-bit pattern (combining `CNF` and `MODE`) to bits 20-23 of `GPIOC_CRH` that corresponds to this mode.
 
-Furthermore, STM32 MCUs require that the clock for a peripheral, like GPIOC, must be enabled via the Reset and Clock Control (RCC) unit before its registers can be accessed. 
+Furthermore, STM32 MCUs require that the clock for a peripheral, like GPIOC, must be enabled via the Reset and Clock Control (RCC) unit before its registers can be accessed.
 
 ### Actions
 
@@ -89,7 +89,10 @@ This command would trigger an interactive installation process allowing you to c
 In situation were you cannot find a template project for your given board or your given MCU. You could alternatively use an MCU agnostic project's template such as:
 
 ```console
-cargo generate --git https://github.com/rust-embedded/cortex-m-quickstart
+cargo generate \
+    --git https://github.com/knurling-rs/app-template \
+    --branch main \
+    --name app
 ```
 
 This will allow you to create a project based on Arm Cortex-M micro-controllers, leaving you to customise the missing information required for your specific MCU, such as the memory map definition.
@@ -97,7 +100,7 @@ This will allow you to create a project based on Arm Cortex-M micro-controllers,
 
 #### 1.2 Finding a HAL crate
 
-Unfortunately, at times, it is not possible to find a desirable project template.  Consequently you would have to create a blank project from nothing with the `cargo new ` command. Luckily, it is still possible to proceed fairly seamlessly with the rest of your development provided you can find the right startup crates such as the run-times crates. 
+Unfortunately, at times, it is not possible to find a desirable project template.  Consequently you would have to create a blank project from nothing with the `cargo new ` command. Luckily, it is still possible to proceed fairly seamlessly with the rest of your development provided you can find the right startup crates such as the run-times crates.
 
 Once again, go to the [crates.io](https://crates.io/) web-site you can search for keywords such as:
 
@@ -107,7 +110,7 @@ risc-v-rt
 mips-rt
 ```
 
-These crates hold the minimal code structure to bring an MCU to life such as basic linker scripts, entry point attributes, reset handler, scatter-loading and memory initialisation functions, vector tables, default exception handlers. 
+These crates hold the minimal code structure to bring an MCU to life such as basic linker scripts, entry point attributes, reset handler, scatter-loading and memory initialisation functions, vector tables, default exception handlers.
 
 In addition to the run-time crate, you will generally want two other crates:
 
@@ -123,11 +126,11 @@ https://crates.io/crates/stm32f1xx-hal
 
 **Note**: HAL crates are themselves build on top of automatically generated PAC crates. They are in effect an abstraction of what the PAC provides.
 
-Reading through the home page documentation and evaluating the popularity of the crate would normally give you a feel for how good the crate is.  
+Reading through the home page documentation and evaluating the popularity of the crate would normally give you a feel for how good the crate is.
 
 #### 1.3 Finding more information about a given crate
 
-Once you found the crate you want to use, the next step will be to get documentation for it and even example code if possible. Once again, your mileage may vary depending on how well supported the open-source crate is. 
+Once you found the crate you want to use, the next step will be to get documentation for it and even example code if possible. Once again, your mileage may vary depending on how well supported the open-source crate is.
 
 Your first choice for documentation source should be:
 
@@ -137,7 +140,7 @@ i.e:
 
 `https://docs.rs/stm32f1xx-hal/`
 
-This documentation was auto generated from the comments placed inside the source code of the crate. 
+This documentation was auto generated from the comments placed inside the source code of the crate.
 
 - Browse down the `stm32f1xx-hal` documentation page to find out what type of boiler-plate code is required to get started with one of these MCU.
 
@@ -184,7 +187,7 @@ We will come back to the code in a later part of this exercise, for now however,
 
 ### Aims
 
-We will first focus on understanding how an unsafe Rust application will typically look like. 
+We will first focus on understanding how an unsafe Rust application will typically look like.
 
 ### Background
 
@@ -367,13 +370,13 @@ fn main() -> ! {
 
 Running a bare-metal program on a physical board is deeply satisfying for software engineers. Nevertheless, development boards have a few short-comings in the context of a training class.
 
-Besides the potential manufacturing faults, hardware boards have limited accessibility they generally require the use of both a separate debug adapter such as STLink or J-Link as well as interfacing software such as OpenOCD. 
+Besides the potential manufacturing faults, hardware boards have limited accessibility they generally require the use of both a separate debug adapter such as STLink or J-Link as well as interfacing software such as OpenOCD.
 
-Additionally, reading output or internal state messages requires supplementary hardware to communicate with your computer. Lastly, The board themselves have a limited set of capabilities. Typically an LED and a push button (if lucky). 
+Additionally, reading output or internal state messages requires supplementary hardware to communicate with your computer. Lastly, The board themselves have a limited set of capabilities. Typically an LED and a push button (if lucky).
 
 For this reason, in the context of a training class, using a virtual board provide a pragmatic solution to all of the previously listed limitation.
 
-For now, we will use an open-source application called [PICSimLab](https://github.com/lcgamboa/picsimlab). This program, simulates the behaviour of various boards and allows the user to customise input and output hardware peripherals such as sensors, buttons, displays, serial terminals and more. 
+For now, we will use an open-source application called [PICSimLab](https://github.com/lcgamboa/picsimlab). This program, simulates the behaviour of various boards and allows the user to customise input and output hardware peripherals such as sensors, buttons, displays, serial terminals and more.
 
 - Save the all files that were modified and run the script: `./run_me.sh`. This script will compile the code, create a flash image file, load it onto the virtual board and finally, light up the LED after the programmed delay.
 
@@ -387,7 +390,7 @@ If instead you see the message a different configuration such as: "Waiting for G
 
 **Blink and you'll miss it!**
 
-Pay attention to the virtual board! At this point in time you should be able to see the top LED on the board starting lit up and then after a **very short** time, turning itself off. 
+Pay attention to the virtual board! At this point in time you should be able to see the top LED on the board starting lit up and then after a **very short** time, turning itself off.
 
 f*Note*: If the LED turns itself off too fast, it is because the virtual board is executing the code at a high speed. You can reduce this speed of execution by setting the Option: "Qemu CPU MIPS" to "Auto". This option is located to the left of the blue-pill board's image on the main window.
 
@@ -422,7 +425,7 @@ pub mod systick;
 
 These actions relate to the the code sections entitled **[TODO 3.2]**.
 
-- Create the `src/systick.rs` file. 
+- Create the `src/systick.rs` file.
 
 - Copy the following code inside the newly created file and using the original code found inside the `src/main.rs` file, **complete the code** to define the `SysTick` structure and its associated methods:
 
@@ -441,12 +444,12 @@ impl SysTick {
     pub fn new() -> &'static mut SysTick {
         unsafe { &mut *(Self::SYSTEM_TIMER_BASE_ADDRESS as *mut Self) }
     }
-    
+
     // Reads the current value of the SysTick counter.
     pub fn get_current_value(&self) -> u32 {
         unsafe { read_volatile(&self.cvr) }
     }
-    
+
     // Sets the reload value for the SysTick timer.
     pub fn set_reload_value(&mut self, value: u32) {
 		// [TODO 3.2] Load the value argument into the rvr register of the SysTick struct]
@@ -460,10 +463,10 @@ impl SysTick {
         // [TODO 3.2] Set the CSR to enable the timer with the processor clock and no exception
     }
 
-    // Returns true if the terminal count is reached 
+    // Returns true if the terminal count is reached
     pub fn terminal_count(&self) -> bool {
         // [TODO 3.2] Read the count flag of the CSR and return `true` if it is set
-    }    
+    }
 }
 ```
 
@@ -518,18 +521,18 @@ const RCC_APB2ENR_ADDRESS: u32 = 0x4002_1000 + 0x18;
 
 #[entry]
 fn main() -> ! {
-    
+
     // [TODO 3.3] Create an instance of the SysTick type using the new() associated function
 
 
     // [TODO 3.3] Set systick reload value to 0x00FFFFFF
- 
+
 
     // [TODO 3.3] Enable the systick timer
- 
+
 
     // GPIO operations
-    
+
     // [TODO 4.1] Get access to the device specific peripherals from the peripheral access crate
 
     // [TODO 4.1] Acquire the GPIOC peripheral
@@ -552,7 +555,7 @@ fn main() -> ! {
     // [TODO 4.3] Read Device ID as Sanity Check
 
     // [TODO 4.3] Add and *complete* the following code (see workbook)
-    
+
     let port_c_sfr = unsafe { &mut *(PORT_C_BASE_ADDRESS as *mut PortConfiguration) };
 
     // Enables IO port C clock, disable many other that are probably already disabled.
@@ -566,9 +569,9 @@ fn main() -> ! {
             0b0100_0100_0110_0100_0100_0100_0100_0100,
         )
     };
-	
+
     // loop {
-    
+
     // Turn the LED on
     unsafe {
         core::ptr::write_volatile(
@@ -580,7 +583,7 @@ fn main() -> ! {
     // [TODO 4.2] Say hello using the writeln!() macro
 
     // [TODO 4.3] Kick off Temperature Measurement by writing 0x2E in register 0xF4
-    
+
     // [TODO 3.3] Wait until the terminal count flag from the systick timer is raised
 
 
@@ -594,7 +597,7 @@ fn main() -> ! {
     // [TODO 4.2] Say hello using the writeln!() macro
 
     // [TODO 4.3] Kick off Temperature Measurement by writing 0x2E in register 0xF4
-    
+
     // }
     panic!();
 }
@@ -617,7 +620,7 @@ We have seen that it is possible to avoid using unsafe code directly by creating
 
 ### Background
 
-Using a HAL has two main benefits namely standardisation and simplification of the code. Today, most modern embedded HAL crates follow a de-facto implementation defined as traits inside the embedded_hal crate. This crate simplifies the creation use and portability of driver code. Nevertheless, using HALs as a main disadvantage namely using someone-else's code. This difficulty is compounded when the documentation is lacking. We will see that with a little curiosity and and an inquisitive nature we can go a long way.   
+Using a HAL has two main benefits namely standardisation and simplification of the code. Today, most modern embedded HAL crates follow a de-facto implementation defined as traits inside the embedded_hal crate. This crate simplifies the creation use and portability of driver code. Nevertheless, using HALs as a main disadvantage namely using someone-else's code. This difficulty is compounded when the documentation is lacking. We will see that with a little curiosity and and an inquisitive nature we can go a long way.
 
 ### Actions
 
@@ -682,7 +685,7 @@ Looking at the [crate's documentation](https://docs.rs/stm32f1xx-hal/latest/stm3
 
   - flash
   - rcc
-  - clocks 
+  - clocks
   - afio
   - gpioa
   - pin_tx
@@ -700,11 +703,11 @@ Looking at the [crate's documentation](https://docs.rs/stm32f1xx-hal/latest/stm3
   - Breaks a combined peripheral (e.g., a GPIO port) from the PAC, into its individual pins or components accessible by the HAL code as structures. It allows you to configure and manage each pin separately, ensuring that each one is owned and used safely.
 
 - **constrain():**
-  
+
   - Subset of the `split()` method, Transforms raw PAC peripheral registers (e.g., FLASH, RCC, AFIO) into safe, high-level HAL abstractions whilst restricting their use at the HAL level. This enforces Rust’s safety model by preventing unsafe, concurrent access.
-  
+
 - **freeze():**
-  
+
   - Finalises the clock configuration set up via the RCC abstraction. Freezing locks in the clock settings for the MCU, ensuring stable and predictable operation.
 
 At this point, you should have all of what you need to send messages with your newly created UART object. We will however use the `writeln!()` macro to do so. This macro is similar to the `println!()` in its uses however, it redirects the Strings onto the serial terminal. Note that the `writeln!()` macro returns an `Option` type. As a consequence, you should append the method `unwrap()` to it.
@@ -744,7 +747,7 @@ Navigate to the code sections inside the `main.rs` file marked as **[TODO 4.3]**
 
 We are now moving the the `main()` function part of the code.
 
-- Using the same method used previously for the `GPIOC` and `GPIOA`configurations, call the `split()` method on `GPIOB` in order to export this `Peripheral` structure from the PAC level into a HAL level `Parts` structure 
+- Using the same method used previously for the `GPIOC` and `GPIOA`configurations, call the `split()` method on `GPIOB` in order to export this `Peripheral` structure from the PAC level into a HAL level `Parts` structure
 
 *Note*: The created mutable variable should be called: `gpiob`
 
@@ -808,7 +811,7 @@ We will now need to access the content of the BMP180 device such that we can eve
 let mut rx_buffer: [u8; 2] = [0; 2];
 
 i2c.write_read(BMP180_ADDR, &[REG_ID_ADDR], &mut rx_buffer).unwrap();
-    
+
 if rx_buffer[0] == 0x55 {
     writeln!(serial, "Device ID is {}\r", rx_buffer[0]).unwrap();
 } else {
@@ -820,7 +823,7 @@ if rx_buffer[0] == 0x55 {
 
 - Add and **complete** the following code:
 
-```rust 
+```rust
 // Read Calibration Coefficients
 let mut rx_word: i16;
 
@@ -859,9 +862,9 @@ i2c.write(BMP180_ADDR, &[MEAS_OUT_MSB_ADDR]).unwrap();
 i2c.read(BMP180_ADDR, &mut rx_buffer).unwrap();
 rx_word = (rx_buffer[0] as i16) << 8;
 
-// [TODO 4.3] Read Measurement for the LSB part of the data at the MEAS_OUT_LSB_ADDR address  
-       
-        
+// [TODO 4.3] Read Measurement for the LSB part of the data at the MEAS_OUT_LSB_ADDR address
+
+
 rx_word |= rx_buffer[0] as i16;
 
 // Calculate Temperature According to Datasheet Formulas
@@ -876,5 +879,4 @@ writeln!(serial, "Temperature = {:} \r", t).unwrap();
 
 - Run a `cargo check` to find any syntax error and then execute the `./run_me.sh` script to see the execution of your newly improved program
 
-You should now have a program that uses your own abstraction for the SysTick timer and uses predefined HALs for accessing the UART, GPIOs and the I²C components.  This concludes this exercise on embedded software development using various abstraction layers. 
-
+You should now have a program that uses your own abstraction for the SysTick timer and uses predefined HALs for accessing the UART, GPIOs and the I²C components.  This concludes this exercise on embedded software development using various abstraction layers.

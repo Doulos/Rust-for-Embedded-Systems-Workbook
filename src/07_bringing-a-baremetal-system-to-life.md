@@ -166,71 +166,64 @@ At this point in time, you should be able to see your alternating messages print
 
 ### Aims
 
-We will now look at a better alternative to create a bare-metal project from scratch. We will use the `cortex-m-quickstart` crate template.
+We will now look at a better alternative to create a bare-metal project from scratch. We will use a crate template.
 
 
 ### Background
 
 Creating an embedded project from scratch isn't a pragmatic goal. For most embedded projects, you will want to use a preexisting framework or library to simplify the development process.
-This can be achieved remarkably easily with the `cortex-m-quickstart` crate template. This template relies on the run-time crate `cortex-m-rt` to provide the basic exception handling and initialisation.
+This can be achieved remarkably easily with the `stm32-template` crate template. This template relies on the run-time crate `cortex-m-rt` to provide the basic exception handling and initialisation.
 
 ### Actions
 
 #### 4.1 Automated project creation
 
-We are going to create a project using the `cortex-m-quickstart` crate template. The documentation for this crate is found at [https://docs.rust-embedded.org/cortex-m-quickstart/cortex_m_quickstart/](https://docs.rs/cortex-m-quickstart/latest/cortex_m_quickstart/).
+We are going to create a project using the `stm32-template` crate template. The documentation for this crate is found at [https://github.com/burrbull/stm32-template/](https://github.com/burrbull/stm32-template/).
 
 - Navigate to the Part_4 directory
 
 - Execute the following command in your terminal:
 
 ```sh
-cargo generate --git https://github.com/rust-embedded/cortex-m-quickstart
+cargo generate --git https://github.com/burrbull/stm32-template
 ```
 
-- When asked for the project's name enter: `app`
+We now need to answer a few questions prompted by the template:
 
-We now need to do some fine tuning to the project such that all of the required configuration files align with our targeted micro-controller. 
+- Project-name: app
+- Microcontroller name: stm32f103c8t6
+- RTIC based application: false
+- Will the program use defmt: false
+- Do you want to load SVD and add it to VSCode: false
 
-- Change the details of the `Cargo.toml` file to match your project's details (name, version, authors).
-
-- Change the `memory.x` file content to the memory layout of the `STM32f103C8T6` MCU:
-
-```
-MEMORY
-{
-    FLASH (rx)      : ORIGIN = 0x08000000, LENGTH = 64K
-    RAM (rwx)       : ORIGIN = 0x20000000, LENGTH = 20K
-}
-```
-
-- Set a default build target inside the the `.cargo/config.toml`. In this case, we will use the `thumbv7m-none-eabi` target since the `STM32f103C8T6` MCU has a Cortex-M3 core:
-
-```toml
-[build]
-target = "thumbv7m-none-eabi"
-```
-
-- Add the supporting HAL for your project. This can be done manually inside the `Cargo.toml` file dependencies section:
-
-```
-[dependencies.stm32f1xx-hal]
-version = "0.10.0"
-features = ["rt", "stm32f103", "medium"]
-```
+This is it! Our project is now ready to be used.
 
 #### 4.2 Re-creating the application
 
+We will start by adding the following dependency to the `Cargo.toml` file:
+
+```toml
+cortex-m-semihosting = "0.5"
+```
+
 You will now have to re-create the application done in part 3 using the existing `main()` function generated with the project template.
 
-- Add the following use clauses to the `main.rs` file:
+- Remove the following statement from the `src/main.rs` file:
 
 ```rust
+#![deny(unsafe_code)]
+```
+
+This will allow us to use unsafe code in our project.
+
+- Add the following use clauses to the `src/main.rs` file:
+
+```rust
+use cortex_m::asm;
 use cortex_m::peripheral::syst::SystClkSource;
 use cortex_m::Peripherals;
 use cortex_m_rt::{exception, ExceptionFrame};
 use cortex_m_semihosting::hprintln;
-use stm32f1xx_hal as _;
 ```
 
 - Declare the mutable static variable `TOGGLE` as seen in the earlier part 2.2
@@ -296,7 +289,7 @@ In the previous step we only focused on implementing handlers for internal excep
 - Inside the `main.rs` file, change the following use clause:
 
 ```rust
-use stm32f1xx_hal as _;
+use stm32f1xx_hal::{pac, prelude::*};
 ```
 
 Into this:
@@ -315,10 +308,12 @@ unsafe { NVIC::unmask(Interrupt::TIM2) };
 
 We will now want to cause an external interrupt. The normal procedure would be to program the TIM2 peripheral to generate an interrupt. However, for the sake of simplicity, we will manually trigger the TIM2 interrupt by setting its pending bit inside the NVIC.
 
-- Inside your `main()` function and before the call to `asm::udf()`, add the following code to manually trigger the TIM2 interrupt:
+- Inside your `main()` function, add the following code to manually trigger the TIM2 interrupt followed by a hard fault:
 
 ```rust
 NVIC::pend(Interrupt::TIM2);
+
+asm::udf();
 ```
 
 - Finally, outside your `main()` function, implement a function called `TIM2` preceded by the `#[interrupt]` attribute:
@@ -326,7 +321,7 @@ NVIC::pend(Interrupt::TIM2);
 ```rust
 #[interrupt]
 fn TIM2() {
-    /* your message goes  */
+    /* Your message goes here */
 }
 ```
 

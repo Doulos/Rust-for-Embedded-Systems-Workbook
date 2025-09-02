@@ -1,0 +1,109 @@
+<mxfile host="Electron" agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/26.2.2 Chrome/134.0.6998.178 Electron/35.1.2 Safari/537.36" version="26.2.2">
+  <diagram name="Page-1" id="e7e014a7-5840-1c2e-5031-d8a46d1fe8dd">
+    <mxGraphModel dx="728" dy="469" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="826" background="none" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" value="Thread 1" style="swimlane;whiteSpace=wrap" parent="1" vertex="1">
+          <mxGeometry x="230" y="60" width="290" height="380" as="geometry" />
+        </mxCell>
+        <mxCell id="5" value="" style="ellipse;shape=startState;fillColor=#000000;strokeColor=#ff0000;" parent="2" vertex="1">
+          <mxGeometry x="120" y="30" width="30" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="6" value="" style="edgeStyle=elbowEdgeStyle;elbow=horizontal;verticalAlign=bottom;endArrow=open;endSize=8;strokeColor=#FF0000;endFill=1;rounded=0" parent="2" source="5" target="7" edge="1">
+          <mxGeometry x="100" y="40" as="geometry">
+            <mxPoint x="135" y="100" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="7" value="Init" style="" parent="2" vertex="1">
+          <mxGeometry x="80" y="100" width="110" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="8" value="Cooling" style="" parent="2" vertex="1">
+          <mxGeometry x="80" y="210" width="110" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="9" value="" style="endArrow=open;strokeColor=#FF0000;endFill=1;rounded=0" parent="2" source="7" target="8" edge="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="10" value="Halted" style="" parent="2" vertex="1">
+          <mxGeometry x="80" y="315" width="110" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="11" value="timer.is_ready() || abort" style="endArrow=open;strokeColor=#FF0000;endFill=1;rounded=0;fontStyle=0" parent="2" source="8" target="10" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="12" value="restart &amp;&amp; !abort" style="edgeStyle=elbowEdgeStyle;elbow=horizontal;strokeColor=#FF0000;endArrow=open;endFill=1;rounded=0" parent="2" edge="1">
+          <mxGeometry x="0.2727" width="100" height="100" relative="1" as="geometry">
+            <mxPoint x="80" y="335" as="sourcePoint" />
+            <mxPoint x="80" y="120" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="50" y="235" />
+            </Array>
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tRZOuqP2CSdXjXnAfnnG-43" value="fan on&lt;div&gt;restart timer&lt;/div&gt;" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" vertex="1" parent="2">
+          <mxGeometry x="200" y="100" width="70" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="tRZOuqP2CSdXjXnAfnnG-44" value="fan off" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" vertex="1" parent="2">
+          <mxGeometry x="200" y="325" width="60" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="tRZOuqP2CSdXjXnAfnnG-46" value="Thread 1" style="swimlane;whiteSpace=wrap" vertex="1" parent="1">
+          <mxGeometry x="520" y="60" width="390" height="380" as="geometry" />
+        </mxCell>
+        <mxCell id="tRZOuqP2CSdXjXnAfnnG-47" value="" style="ellipse;shape=startState;fillColor=#000000;strokeColor=#ff0000;" vertex="1" parent="tRZOuqP2CSdXjXnAfnnG-46">
+          <mxGeometry x="190" y="30" width="30" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="tRZOuqP2CSdXjXnAfnnG-48" value="" style="edgeStyle=elbowEdgeStyle;elbow=horizontal;verticalAlign=bottom;endArrow=open;endSize=8;strokeColor=#FF0000;endFill=1;rounded=0" edge="1" parent="tRZOuqP2CSdXjXnAfnnG-46" source="tRZOuqP2CSdXjXnAfnnG-47" target="tRZOuqP2CSdXjXnAfnnG-49">
+          <mxGeometry x="100" y="40" as="geometry">
+            <mxPoint x="205" y="100" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tRZOuqP2CSdXjXnAfnnG-49" value="Init" style="" vertex="1" parent="tRZOuqP2CSdXjXnAfnnG-46">
+          <mxGeometry x="150" y="100" width="110" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="tRZOuqP2CSdXjXnAfnnG-50" value="Event Logging" style="" vertex="1" parent="tRZOuqP2CSdXjXnAfnnG-46">
+          <mxGeometry x="150" y="210" width="110" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="tRZOuqP2CSdXjXnAfnnG-51" value="incr_button" style="endArrow=open;strokeColor=#FF0000;endFill=1;rounded=0" edge="1" parent="tRZOuqP2CSdXjXnAfnnG-46" source="tRZOuqP2CSdXjXnAfnnG-49" target="tRZOuqP2CSdXjXnAfnnG-50">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tRZOuqP2CSdXjXnAfnnG-52" value="Lockdown" style="" vertex="1" parent="tRZOuqP2CSdXjXnAfnnG-46">
+          <mxGeometry x="150" y="315" width="110" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="tRZOuqP2CSdXjXnAfnnG-53" value="event_count == 3" style="endArrow=open;strokeColor=#FF0000;endFill=1;rounded=0" edge="1" parent="tRZOuqP2CSdXjXnAfnnG-46" source="tRZOuqP2CSdXjXnAfnnG-50" target="tRZOuqP2CSdXjXnAfnnG-52">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tRZOuqP2CSdXjXnAfnnG-54" value="" style="edgeStyle=elbowEdgeStyle;elbow=horizontal;strokeColor=#FF0000;endArrow=open;endFill=1;rounded=0" edge="1" parent="tRZOuqP2CSdXjXnAfnnG-46" source="tRZOuqP2CSdXjXnAfnnG-50">
+          <mxGeometry x="0.2727" width="100" height="100" relative="1" as="geometry">
+            <mxPoint x="150" y="335" as="sourcePoint" />
+            <mxPoint x="205" y="170" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="120" y="235" />
+            </Array>
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="tRZOuqP2CSdXjXnAfnnG-55" value="event_count = 0&lt;div&gt;abort = false&lt;/div&gt;" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" vertex="1" parent="tRZOuqP2CSdXjXnAfnnG-46">
+          <mxGeometry x="270" y="100" width="110" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="tRZOuqP2CSdXjXnAfnnG-56" value="abort = true" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" vertex="1" parent="tRZOuqP2CSdXjXnAfnnG-46">
+          <mxGeometry x="270" y="325" width="70" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="tRZOuqP2CSdXjXnAfnnG-68" value="event_count += 1&lt;div&gt;&lt;br&gt;&lt;/div&gt;" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" vertex="1" parent="tRZOuqP2CSdXjXnAfnnG-46">
+          <mxGeometry x="270" y="210" width="110" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="tRZOuqP2CSdXjXnAfnnG-78" value="reset" style="edgeStyle=elbowEdgeStyle;elbow=horizontal;strokeColor=#FF0000;endArrow=open;endFill=1;rounded=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;" edge="1" parent="tRZOuqP2CSdXjXnAfnnG-46" source="tRZOuqP2CSdXjXnAfnnG-52">
+          <mxGeometry x="0.2727" width="100" height="100" relative="1" as="geometry">
+            <mxPoint x="95" y="185" as="sourcePoint" />
+            <mxPoint x="150" y="120" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="65" y="185" />
+            </Array>
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

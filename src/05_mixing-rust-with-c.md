@@ -24,11 +24,7 @@ void lfsr_xor_decrypt(uint8_t *data, uint32_t len);
 
 Without going into too much details, these functions perform a trivial encryption based on a linear feedback register and an XORing operation. Of course, you could imagine that in a realistic scenario, these function could be part of a more sophisticated cryptography C library that you intend to use inside your Rust code.
 
-The `Part_1/rust_project` directory is where we will edit our files. This project was created for you with the crate template: `cortex-m-quickstart` using the following command:
-
-```sh
-cargo generate --git https://github.com/rust-embedded/cortex-m-quickstart
-```
+The `Part_1/rust_project` directory is where we will edit our files. This project was pre-created for you from the `cortex-m-quickstart` template crate.
 
 The `memory.x` and the `Cargo.toml` and `.cargo/config.toml` file were all tuned specifically to accommodate our selected MCU target.
 Most of these operations were demonstrated in previous exercises hence, we are not asking you to repeat them here.
@@ -39,7 +35,7 @@ Most of these operations were demonstrated in previous exercises hence, we are n
 
 #### 1.1 Compiling a C static library
 
-Before we can look at the Rust project, you will need to create a C library from the provided C code. 
+Before we can look at the Rust project, you will need to create a C library from the provided C code.
 
 - Navigate to the `Mixing_Rust_with_C/Part_1/c_project/src` directory
 - Compile the C files with the command:
@@ -84,7 +80,7 @@ You should now have the following file structure inside the `c_project` director
 
 #### 1.2 Adding supporting `use` declarations to the Rust file
 
-The Rust `main.rs` file used for this exercise is located inside the directory: 
+The Rust `main.rs` file used for this exercise is located inside the directory:
 
 `Part_1/rust_project/src`. The file is structured along 3 main sections:
 
@@ -119,7 +115,7 @@ The `data` argument represents an array of ASCII characters and the `len` argume
 ```rust
 unsafe extern "C" {
     fn sample_function(a: i32, b: i32) -> i32;
-} 
+}
 ```
 
 *Note(2)*: The `data` argument used inside the C functions' prototype is a pointer to values that can be modified. This means that `data` inside the Rust code will have to be defined as a mutable pointer. The general form of a mutable pointer definition is:
@@ -140,7 +136,7 @@ let mut message: String<14> = String::try_from("clear messages").unwrap();
 
 // Flushing the UART buffers (ignore)
 write!(serial, "UART Initialisation\n\r").unwrap();
-    
+
 writeln!(serial, "Original message: {}.\r", message).unwrap();
 ```
 
@@ -156,7 +152,7 @@ message.as_bytes_mut().as_mut_ptr()
 
 This will ensure type's and mutability's kind compatibility.
 
-- Make the two calls to encrypt the message and then decypher the message whilst printing the value of message to show that the operation is being carried-out adequately. 
+- Make the two calls to encrypt the message and then decypher the message whilst printing the value of message to show that the operation is being carried-out adequately.
 
 #### 1.5 Sanity check
 
@@ -193,7 +189,7 @@ The rust linker will have to know where the library containing the C functions i
 
 There are at least a couple of ways of achieving this. The pragmatic option is to copy the C library file to the default location where the Rust linker looks for dependencies. In our case, this directory would be: `rust_project/target/thumbv7m-none-eabi/debug/deps`. Although this is a practical solution, it isn't very scalable and would require a lot of error prone operations if the process had to be repeated multiple times throughout compilations' iterations.
 
-Another method is to use a build script. Rust's build scripts are used to handle various tasks that are necessary during the build process but cannot be accomplished using Rust's standard build system alone. These tasks might include generating code, linking to external libraries, setting up environment-specific configurations, and more. 
+Another method is to use a build script. Rust's build scripts are used to handle various tasks that are necessary during the build process but cannot be accomplished using Rust's standard build system alone. These tasks might include generating code, linking to external libraries, setting up environment-specific configurations, and more.
 
 Build scripts are enabled by creating a `build.rs` file in the root of your crate. The `cortex-m-quickstart` template that was used to generate this project, provides us with a default `build.rs` script.
 
@@ -220,7 +216,7 @@ fn main() {
     // here, we ensure the build script is only re-run when
     // `memory.x` is changed.
     println!("cargo:rerun-if-changed=memory.x");
-    
+
     // Specify linker arguments.
 
     // `--nmagic` is required if memory section addresses are not aligned to 0x10000,
@@ -282,7 +278,7 @@ fn main() {
 
 #### 1.8 Providing the `build.rs` script
 
-The provided boiler plate build script inside your current project directory must be renamed from `_build.rs` to `build.rs`. 
+The provided boiler plate build script inside your current project directory must be renamed from `_build.rs` to `build.rs`.
 Now that the build script has been made visible to the cargo tool, you will need to add further search paths to include the C library. Inside the linker search path (see section (4.) of the earlier 1.7 step) append the following statement:
 
 `println!("cargo:rustc-link-search=native=../c_project/lib")`
@@ -315,7 +311,7 @@ arm-none-eabi-objcopy -O binary target/thumbv7m-none-eabi/debug/rust-decypher ru
 
 ![file_load_bin](images/file_load_bin.png)
 
-*Note(1)*: Depending on the circumstances, you may also need to make visible the `Spare parts` window. This is done via the `Modules->Spare parts` sub-menu. 
+*Note(1)*: Depending on the circumstances, you may also need to make visible the `Spare parts` window. This is done via the `Modules->Spare parts` sub-menu.
 
 *Note(2)*: **In case of a nasty crash** of the PICSimLab tool and an inability to restart the tool adequately, it is recommended to kill the dead processes and clear the tool cache with those two commands:
 
@@ -324,7 +320,7 @@ pkill -9 -f "picsimlab" 2>/dev/null
 rm -rf ~/.picsimlab
 ```
 
-At this point, if all went well you should be able to see the original message printed on the UART terminal window along with the encrypted version and finally the deciphered message, identical to the original message. 
+At this point, if all went well you should be able to see the original message printed on the UART terminal window along with the encrypted version and finally the deciphered message, identical to the original message.
 
 This conclude this FFI demonstration where we manually called C function inside a C library from the Rust code.
 
@@ -352,16 +348,16 @@ Additionally, we will have to create a wrapper, listing all the C header files t
 
 - Navigate to the `Part_2` directory
 
-- Inside the directory `Part_2/c_project/libopencm3` build the stm32f1xx library with the command: 
+- Inside the directory `Part_2/c_project/libopencm3` build the stm32f1xx library with the command:
 
 `make TARGETS='stm32/f1'`
 
-This should create a set of object files in the directory: `Part_2/c_project/libopencm3/lib/stm32/f1` and most importantly this will also create a new library file called: `libopencm3_stm32f1.a` inside the directory: `Part_2/c_project/libopencm3/lib`. This is the C library file the Rust linker will link against. 
+This should create a set of object files in the directory: `Part_2/c_project/libopencm3/lib/stm32/f1` and most importantly this will also create a new library file called: `libopencm3_stm32f1.a` inside the directory: `Part_2/c_project/libopencm3/lib`. This is the C library file the Rust linker will link against.
 
 
 #### 2.2 Adding a `bindgen` build dependency to `Cargo.toml`
 
-The bindgen tool requires the addition of an entry inside the project's `Cargo.toml` file. 
+The bindgen tool requires the addition of an entry inside the project's `Cargo.toml` file.
 
 - Open the `Cargo.toml` file found at the root of the Rust project
 - Add the following entry to the file:
@@ -373,7 +369,7 @@ bindgen = "0.69.4"
 
 #### 2.3 Creating a wrapper header file
 
-As mentioned in introduction, the bindgen tool requires information about which header files to process from the C library. In this project, the C library header files are located inside this directory: `Part_2/c_project/libopencm3/include`. As it happens, this library caters for multiple processors as a result, selecting the relevant files is somewhat challenging and generally a trials and errors process. 
+As mentioned in introduction, the bindgen tool requires information about which header files to process from the C library. In this project, the C library header files are located inside this directory: `Part_2/c_project/libopencm3/include`. As it happens, this library caters for multiple processors as a result, selecting the relevant files is somewhat challenging and generally a trials and errors process.
 In order to make this laboratory feasible in the limited time available, we will provide you with the list of files required by an STM32F1xx based project.
 
 Here is the list of header files that will need to be processed by bindgen:
@@ -395,7 +391,7 @@ Here is the list of header files that will need to be processed by bindgen:
 "cheaders/libopencm3/cm3/systick.h"
 "cheaders/libopencm3/cm3/tpiu.h"
 "cheaders/libopencm3/cm3/vector.h"
-                                              
+
 "cheaders/libopencm3/stm32/f1/adc.h"
 "cheaders/libopencm3/stm32/f1/bkp.h"
 "cheaders/libopencm3/stm32/f1/crc.h"
@@ -415,9 +411,9 @@ Here is the list of header files that will need to be processed by bindgen:
 "cheaders/libopencm3/stm32/f1/spi.h"
 "cheaders/libopencm3/stm32/f1/timer.h"
 "cheaders/libopencm3/stm32/f1/usart.h"
-                                              
+
 "cheaders/libopencm3/dispatch/nvic.h"
-                                              
+
 "cheaders/libopencmsis/core_cm3.h"
 "cheaders/libopencmsis/stm32/f1/irqhandlers.h"
 ```
@@ -436,7 +432,7 @@ Here is the list of header files that will need to be processed by bindgen:
 #### 2.4 Creating a build script
 
 We will now need to create a `build.rs` script file in the root of the rust project. Just like in earlier laboratories, this script will help the custom build process.
-In this specific case, we will be generating Rust FFI bindings at compile time for the header files listed in `wrapper.h`. The resulting bindings will be written to `$OUT_DIR/bindings.rs` where `$OUT_DIR` is chosen by cargo. 
+In this specific case, we will be generating Rust FFI bindings at compile time for the header files listed in `wrapper.h`. The resulting bindings will be written to `$OUT_DIR/bindings.rs` where `$OUT_DIR` is chosen by cargo.
 
 A default build script is provided in the bindgen documentation ( https://rust-lang.github.io/rust-bindgen/tutorial-3.html ). We will have to further customise it to fit our requirements. Here is the modified version that we will use:
 
@@ -511,7 +507,7 @@ println!("cargo:rustc-link-lib=static=opencm3_stm32f1");
 
 This statement is used to indicate the name of the C library we manually placed inside the `rust_project/target/debug/deps` directory in an earlier step.
 
-The next section indicates the name of the wrapper file to be used. 
+The next section indicates the name of the wrapper file to be used.
 Additionally, we provide to the clang tool (used by bindgen), the location of the C library's header files and some defines required by the LibOpenCM3 C library:
 
 ```rust
@@ -519,7 +515,7 @@ Additionally, we provide to the clang tool (used by bindgen), the location of th
 .clang_arg("-Icheaders")
 .clang_arg("-DSTM32F1")
 ```
-Finally, notice the use of `use_core()` and `ctypes_prefix("cty")` methods used when creating the bindings handle. These methods are needed since we need to generate [no_std] compatible bindings. 
+Finally, notice the use of `use_core()` and `ctypes_prefix("cty")` methods used when creating the bindings handle. These methods are needed since we need to generate [no_std] compatible bindings.
 
 - Copy the provided script from the workbook and create a file `build.rs` at the root of the rust project (where the `Cargo.toml` file is located) with this content.
 
@@ -534,7 +530,7 @@ The bindgen setup is almost done. In the next two steps, we will modify the `mai
 
 #### 2.5 Including the generated bindings inside the main.rs file
 
-- Open the `rust_project/src/main.rs` 
+- Open the `rust_project/src/main.rs`
 - After the use clauses code section, add the following statement:
 
 ```rust
@@ -562,7 +558,7 @@ The C library API is documented here:
 
 [`http://libopencm3.org/docs/latest/stm32f1/html/group__gpio__file.html`](http://libopencm3.org/docs/latest/stm32f1/html/group__gpio__file.html)
 
-- Inside unsafe blocks, use `gpio_set()` and `gpio_clear()` to implement the blink application. 
+- Inside unsafe blocks, use `gpio_set()` and `gpio_clear()` to implement the blink application.
 
 **Note**: The `main.rs` file provide the constants: `GPIOC` and `GPIO_PIN_13` to be used as arguments to the calls.
 
@@ -588,8 +584,8 @@ We will now turn our attention to the opposite operation; In other words, manual
 
 ### Background
 
-In this exercise we are going to attempt to call a Rust device driver functions from a C program in a manual way. 
-The C code contains the `main()` function and uses the LibOpenCM3 library that we introduced earlier. On the Rust side we will make use of an existing LCD driver library. 
+In this exercise we are going to attempt to call a Rust device driver functions from a C program in a manual way.
+The C code contains the `main()` function and uses the LibOpenCM3 library that we introduced earlier. On the Rust side we will make use of an existing LCD driver library.
 
 Calling Rust code from C can be a somewhat challenging since some of the existing Rust constructs do not find a correspondence in the C world. For this reason, we will create a simpler API that will then be invoked from the C world.
 
@@ -597,11 +593,7 @@ Calling Rust code from C can be a somewhat challenging since some of the existin
 
 #### 3.1 Creating a Rust library project
 
-The `rust_project` directory is where we will edit our Rust files. This project was created for you, with the crate template: `cortex-m-quickstart` using the following command:
-
-```sh
-cargo generate --git https://github.com/rust-embedded/cortex-m-quickstart
-```
+The `rust_project` directory is where we will edit our Rust files. This project was pre-created for you, with the crate template: `cortex-m-quickstart`.
 
 The `memory.x` and the `Cargo.toml` and `.cargo/config.toml` file were all tuned specifically to accommodate the selected MCU target.
 Most of these operations were demonstrated in previous exercises hence, we are not asking you to repeat them here.
@@ -612,7 +604,7 @@ The generic project created is a binary crate project. However, in this laborato
 - Inside the `Part_3/rust_project/src` directory, delete the `main.rs` file
 - Inside the same directory, create a new file called `lib.rs`
 
-- At the top of the `lib.rs` file will need the common crate attributes found in embedded project: 
+- At the top of the `lib.rs` file will need the common crate attributes found in embedded project:
 
 ```rust
 #![no_std]
@@ -652,7 +644,7 @@ fn display_icon(input_ptr: *const u8, len: usize) {
     unsafe {
         //Ensuring the pointer is not null and the length is within bounds
         if input_ptr.is_null() || len > MAX_STR_LEN {
-            // data remains unchaged 
+            // data remains unchaged
         } else {
             data = slice::from_raw_parts(input_ptr, len);
         }
@@ -738,7 +730,7 @@ use embedded_graphics::{
 use ssd1306::{prelude::*, I2CDisplayInterface, Ssd1306};
 ```
 
-These two crates need to be added to the `Cargo.toml` file. 
+These two crates need to be added to the `Cargo.toml` file.
 
 - Add the two new crates to the existing list of dependencies as such:
 
@@ -765,7 +757,7 @@ The generated library will be placed here: `Part_3/rust_project/target/thumbv7m-
 ####  3.5 Creating a C header file for the Rust FFI
 
 The C project was created from the LibOpenCM3 project template in the same way described in earlier laboratories.
-The first step in making calls to Rust functions from the C side is to create a C header file containing all of the Rust functions' declaration using a C interface. 
+The first step in making calls to Rust functions from the C side is to create a C header file containing all of the Rust functions' declaration using a C interface.
 As we saw earlier, the Rust function that we intend to use from the C side has the following declaration:
 
 ```rust
@@ -775,7 +767,7 @@ fn display_icon(input_ptr: *const u8, len: usize)
 In summary, we intend to pass to this Rust function an array of bytes from the C side, representing a Raw image. To transpose the raw Rust pointer we can simply use a:
 
 ```c
-const unsigned char * 
+const unsigned char *
 ```
 
 Similarly, we also send an information about the length information (in bytes). This is a Rust `usize` value. In the Arm ABI definition, a `usize`  value corresponds to an unsigned 32 bit value. As a result it is befitting to use the C type:
@@ -784,7 +776,7 @@ Similarly, we also send an information about the length information (in bytes). 
 unsigned int
 ```
 
-- Navigate to the directory: `Part_3/c_project/external/include` 
+- Navigate to the directory: `Part_3/c_project/external/include`
 - Create a header file named:
 
 `my_rust-lib.h`
@@ -806,9 +798,9 @@ It is now time to reap the benefits from our prior setup steps. We are going to 
 
 We are going to augment this application by sending an image to a Rust library function.
 
-- Open the file: 
+- Open the file:
 
-`Part_3/c_project/my-project/my-project.c` 
+`Part_3/c_project/my-project/my-project.c`
 
 - Include the header file for the Rust library:
 
@@ -824,7 +816,7 @@ The last steps remaining for this laboratory are to make and execute the applica
 
 - Open the file:
 
-`Part_3/c_project/my-project/Makefile` 
+`Part_3/c_project/my-project/Makefile`
 
 Note the definitions related to the locations of both the library file and the include file containing the headers.
 
@@ -842,13 +834,13 @@ LDLIBS += -lmy_rust_lib -static
 ```
 Now that we have a better understanding about the build process for the C project, we can now proceed with it.
 
-- Inside the directory `Part_3/c_project/my-project` execute the command 
+- Inside the directory `Part_3/c_project/my-project` execute the command
 
 `make V=1`
 
-This should show all of the details of the commands used to build and link the application. The make process creates both an ELF file and a binary file for us. 
+This should show all of the details of the commands used to build and link the application. The make process creates both an ELF file and a binary file for us.
 
-- Load the `blink_led.bin` file inside the PICSimLab board using the same procedure as before. 
+- Load the `blink_led.bin` file inside the PICSimLab board using the same procedure as before.
 
 You should be able to see both an image on the screen (driven by the Rust library) and the led flashing (driven by the C library). You might need to press the board's **reset button** before you can display the graphic onto the LCD display.
 
@@ -858,7 +850,7 @@ You should be able to see both an image on the screen (driven by the Rust librar
 
 ### Aims
 
-Lastly, we will now look at automating the creations of Rust software interfaces to facilitate its integration within a C code base. 
+Lastly, we will now look at automating the creations of Rust software interfaces to facilitate its integration within a C code base.
 
 ### Background
 
@@ -877,22 +869,18 @@ In very much the same way as earlier exercises we are going to make use of an ac
 
 Unfortunately, the automatically generated C project template is generic, we will have to replace the Makefile with a different one to bring in the Rust library. This will be done in one of the later steps.
 
-On the Rust side the project was created with the crate template: `cortex-m-quickstart` using the following command:
-
-```sh
-cargo generate --git https://github.com/rust-embedded/cortex-m-quickstart
-```
+On the Rust side the project was created with the crate template: `cortex-m-quickstart`.
 
 The `memory.x` and the `Cargo.toml` and `.cargo/config.toml` file were all tuned specifically to accommodate are selected MCU target. Most of these operations were demonstrated in previous exercises hence, we are not asking you to repeat them here.
 
-The objective of this exercise will be to use a logging function belonging to a Rust library from the C code. 
+The objective of this exercise will be to use a logging function belonging to a Rust library from the C code.
 
 
 ### Actions
 
 #### 4.1 Adding the cbindgen dependencies to Cargo.toml
 
-As mentioned, for the sake of expediency, the current `Cargo.toml` file has already been updated with the required dependencies for the `STM32f103`.   
+As mentioned, for the sake of expediency, the current `Cargo.toml` file has already been updated with the required dependencies for the `STM32f103`.
 
 We will now add the specific dependencies related to the use of `cbindgen`.
 
@@ -1125,7 +1113,7 @@ You should now be able to observe the creation of two new files:
 
 `Part_4/rust_project/target/thumbv7m-none-eabi/release/liblogger.a`
 
-The bindings.h file was generated by bindgen and represents the code that we would have had to generate by hand as seen in the previous exercise. 
+The bindings.h file was generated by bindgen and represents the code that we would have had to generate by hand as seen in the previous exercise.
 
 These two file need to be made available to the C program.
 
@@ -1141,7 +1129,7 @@ Inside the C project we have dedicated directories for external libraries and in
 
 #### 4.8 Updating the C project's Makefile
 
-The provided Makefile is designed for a general purpose C project. We will have to alter it such that we can include the Rust library into the build process. 
+The provided Makefile is designed for a general purpose C project. We will have to alter it such that we can include the Rust library into the build process.
 
 Once more, in principle, we could surgically remove and replace individual lines inside the Makefile but for the sake of keeping this exercise engaging and less error prone, you will be asked to replace the existing content with a provided content.
 
@@ -1149,7 +1137,7 @@ Although this workshop isn't about learning how to create Makefiles, it is worth
 
 1. The `DEVICE` variable specifies the targeted MCU. in our case an `stm32f103c6`
 2. The `EXTERNAL_LIB_PATH` indicates the directory of the compiled Rust library
-3. The `EXTERNAL_INCLUDE_PATH` indicates the directory of the generated `bindings.h` file 
+3. The `EXTERNAL_INCLUDE_PATH` indicates the directory of the generated `bindings.h` file
 4. The `INCLUDES` variable aggregates all of the include paths required for compilation
 5. The `LDLIBS` provide the explicit name of the Rust library (logger)
 
@@ -1230,19 +1218,19 @@ target: dependencies
 # BUILD_DIR - defaults to bin, should set this if you are building multiarch
 # OPT - full -O flag, defaults to -Os
 # CSTD - defaults -std=c99
-# CXXSTD - no default.      
+# CXXSTD - no default.
 # OOCD_INTERFACE - eg stlink-v2
 # OOCD_TARGET - eg stm32f4x
 #    both only used if you u         se the "make flash" target.
 # OOCD_FILE - eg my.openocd.cfg
 #    This overrides interface/target above, and is used as just -f FILE
-### TODO/FIXME/notes ### 
+### TODO/FIXME/notes ###
 # No support for stylecheck.
 # No support for BMP/texane/random flash methods, no plans either
 # No support for magicall y finding the library.
 # C++ hasn't been actually tested with this..... sorry bout that. ;)
 # Second expansion/secondary not set, add this if you need them.
-             
+
 BUILD_DIR ?= bin
 OPT ?= -Os
 CSTD ?= -std=c99
@@ -1293,12 +1281,12 @@ TGT_CXXFLAGS += -Wextra -Wshadow -Wredundant-decls  -Weffc++
 
 TGT_ASFLAGS += $(OPT) $(ARCH_FLAGS) -ggdb3
 
-TGT_LDFLAGS += -T$(LDSCRIPT) -nostartfiles 
+TGT_LDFLAGS += -T$(LDSCRIPT) -nostartfiles
 TGT_LDFLAGS += $(ARCH_FLAGS)
 TGT_LDFLAGS += -specs=nano.specs
 TGT_LDFLAGS += -z noexecstack
 TGT_LDFLAGS += -Wl,--gc-sections
-TGT_LDFLAGS += -L$(OPENCM3_DIR)/lib -L$(EXTERNAL_LIB_PATH) 
+TGT_LDFLAGS += -L$(OPENCM3_DIR)/lib -L$(EXTERNAL_LIB_PATH)
 # OPTIONAL
 #TGT_LDFLAGS += -Wl,-Map=$(PROJECT).map
 ifeq ($(V),99)
@@ -1398,7 +1386,7 @@ The existing default `main()` function is located in `Part_4\c_project\my-projec
 
 The blinking part will be fully implemented in C using the clock controller and the GPIOs while, the logging will be done in the Rust world using the UART.
 
-- Open the `c_project\my-project\my-project.c` file 
+- Open the `c_project\my-project\my-project.c` file
 - Replace the existing code with the following code:
 
 ```c
@@ -1431,7 +1419,7 @@ int main() {
 
 // [TODO] define a variable of type TuneConfig and set its content to arbitrary values
 
-// [TODO] Call the report Rust library function with the address of the variable previoulsy created as a single argument  
+// [TODO] Call the report Rust library function with the address of the variable previoulsy created as a single argument
 
   while (true) {
     //gpio_toggle(GPIOC, GPIO13);
@@ -1440,7 +1428,7 @@ int main() {
     gpio_set(GPIOC, GPIO13);
     for (unsigned int i=0; i<166666666; i++) { __asm__("mov r0, r0"); }
   }
-  
+
   return 0;
 }
 ```
@@ -1490,9 +1478,6 @@ The ELF file would be useful if we intended to run a debug session. In this case
 
 - Just like before, load the `bin` file inside the PICSimLab virtual Blue Pill board
 
-You should now be able to  witness the message printed on the UART serial terminal via the Rust library. Note also that the LED is blinking as expected. 
+You should now be able to  witness the message printed on the UART serial terminal via the Rust library. Note also that the LED is blinking as expected.
 
 This demonstrates that we can successfully link a Rust library with a C project and make FFI calls from the C world. All of this with the help of cbindgen to generate the C bindings automatically based on the existing Rust code.
-
-
-

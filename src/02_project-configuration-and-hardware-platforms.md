@@ -36,7 +36,7 @@ In order to implement an accurate time keeping, the ARM's Cortex-M SysTick timer
 - Create a bare bones' project with the command:
 
 ```console
-cargo new systick_polling 
+cargo new systick_polling
 ```
 
 You should now have the following directory structure on you disk:
@@ -54,20 +54,17 @@ systick_polling
 
 ```
 cortex-m = "0.7.2"
-cortex-m-rt  =  { version = "0.6.13", features = ["device"]}
+cortex-m-rt  = "0.6.13"
 ```
-
-**Note**: The features field of the `cortex-m-rt` is set to "device". Looking at the documentation found here: https://docs.rs/cortex-m-rt/0.7.3/cortex_m_rt/ we see that the device feature is used to leave the vector table unpopulated so that we can allow the MCU crate to provide those values. This is done providing the "rt" feature of the MCU is enabled.
-
 - Next we will add a Hardware Abstraction Layer supporting the targeted MCU; In this case the nrf51
 
 ```
 nrf51-hal = {version = "0.18.0", features = ["rt"]}
 ```
 
-**Note**: The feature field of the `nrf51-hal` crate is set to "rt". This done to insure that the necessary runtime setup code related to this MCU is included. This is in effect complementing the effect of the "device" feature defined for the cortex-m-rt crate.
+**Note**: The feature field of the `nrf51-hal` crate is set to "rt". This done to insure that the necessary runtime setup code related to this MCU is included. In particular the vector table's entries.
 
-- As a last dependency you will a crated used to provide semi-hosting capabilities for printing user messages onto a console window.
+- As a last dependency, you will need to add a crate used to provide semi-hosting capabilities for printing user messages onto a console window with the following entry:
 
 ```
 cortex-m-semihosting = "0.5.0"
@@ -122,7 +119,7 @@ Furthermore, this chip has 16K of RAM and 128K of FLASH. From this information w
 
 - At the root of your project, Create a file called `memory.x`
 
-```console 
+```console
 touch memory.x
 ```
 
@@ -156,7 +153,7 @@ At the top of the `main.rs` file, add the lines:
 #![no_main]
 ```
 
-The next step in the creation of our application is the declarations of items we intend to use in this code. 
+The next step in the creation of our application is the declarations of items we intend to use in this code.
 
 - Declare the use of semi-hosting functionalities to help us print debug messages as well as optionally, cleanly terminate the execution of processor emulator.
 
@@ -199,12 +196,12 @@ The application, in this exercise, will make use of a core peripheral. However, 
 We will focus on the `SYST` peripheral described here: [Systick timer](https://docs.rs/cortex-m/latest/cortex_m/peripheral/struct.SYST.html).
 Although we want to use the system timer, we will also want to specialise its use by turning it into a simple milliseconds delay generator. To do so, we are going to create a Rust struct containing the timer and we will then provide an access function that will create a delay.
 
-- Create a Rust `struct` called `TickCounter` with a single field called `syst` of type SYST (the previously imported systick type) 
-- Create an `impl` block for the structure: `TickCounter` 
+- Create a Rust `struct` called `TickCounter` with a single field called `syst` of type SYST (the previously imported systick type)
+- Create an `impl` block for the structure: `TickCounter`
 - Inside the `impl` block create and `new()` associated function, taking two arguments:
 
 ```rust
-mut syst: SYST 
+mut syst: SYST
 clocks: &SystClkSource
 ```
 
@@ -248,7 +245,7 @@ This concludes the creation of the `TickCounter` `impl` block.
 
 #### 1.7 Providing the `main()` function
 
-Now that we have an specialised version of the SysTick timer, creating our application will be child's play. 
+Now that we have an specialised version of the SysTick timer, creating our application will be child's play.
 We will have to capture the core peripherals, create a Systick timer instance and simply use its `delay_ms()` method.
 
 - Inside the `main.rs` function, capture the core peripherals with the following statement:
@@ -341,7 +338,7 @@ delay_cycles:
 ```
 
 This simple assembly code takes the value of the input argument (stored in r0 according to the Arm AAPCS) and decrements it until we have reached the value 0.
-This function has 3 single cycle instructions (approx). Given that the MCU has a 72MHz core clock, one clock period would correspond to 13.89ns therefore 3 instructions will take 41.67ns to execute. 
+This function has 3 single cycle instructions (approx). Given that the MCU has a 72MHz core clock, one clock period would correspond to 13.89ns therefore 3 instructions will take 41.67ns to execute.
 From this information you can easily determine how many iterations are needed to reach a desired delay.
 
 #### 2.2 Creating a build script
@@ -418,12 +415,12 @@ Here is a brief description of the various code sections of this `main()` functi
    - Checks for successful execution and reports an error if the command fails.
 
 4. *Specify Build Script Re-run Condition:*
-   
+
    ```rust
    println!("cargo:rerun-if-changed=delay_cycles.S");
    ```
    - Informs Cargo to rerun the build script if the `delay_cycles.S` file changes. This ensures that the object file is rebuilt whenever the source assembly file is modified.
-   
+
 5. *Link Object File:*
    ```rust
    println!("cargo:rustc-link-arg={}", delay_cycles_file.to_str().unwrap());
@@ -458,13 +455,13 @@ unsafe extern "C" {
 }
 ```
 
-**Note**: This `extern` declaration tells the compiler that a `delay_cycles()` exists and it will be provided later by the linker. Additionally the compiler is told that it should use the C application binary interface for this function. 
+**Note**: This `extern` declaration tells the compiler that a `delay_cycles()` exists and it will be provided later by the linker. Additionally the compiler is told that it should use the C application binary interface for this function.
 
 We are now ready to try this new implementation that this time relies on counting instructions to create a delay.
 
 - Ensure that you are currently in the **root** of your project (where `Cargo.toml` is located)
 
-- Compile the code with: 
+- Compile the code with:
 
 ```console
 cargo build
@@ -473,7 +470,7 @@ cargo build
 - Assuming you did not encounter errors (you can ignore the systick related warnings), you can now execute the code with the command:
 
 ```console
-qemu-system-arm \ 
+qemu-system-arm \
    -cpu cortex-m0 \
    -machine microbit \
    -nographic \
@@ -648,4 +645,3 @@ cargo run --features systick
 ```
 
 This should now conveniently compile and execute out program in a single command. The same method could be used to compile and flash the program onto the target board using the relevant flashing utility.
-
