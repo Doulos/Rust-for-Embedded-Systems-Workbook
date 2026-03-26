@@ -634,7 +634,7 @@ For this reason, we can decide to simplify the process by creating a runner comm
 ```toml
 [target.thumbv6m-none-eabi]
 rustflags = [ "-C", "link-arg=-Tlink.x", ]
-runner = 'qemu-system-arm -cpu cortex-m0 -machine microbit -nographic -kernel target/thumbv6m-none-eabi/debug/project_management -semihosting-config enable=on,target=native'
+runner = 'qemu-system-arm -cpu cortex-m0 -machine microbit -nographic -semihosting-config enable=on,target=native -kernel'
 ```
 
 - You can now test this new functionality with:

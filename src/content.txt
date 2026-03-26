@@ -7,3 +7,4 @@
 07_bringing-a-baremetal-system-to-life.md
 08_rust-compiler-and-linker-optimisations.md
 09_concurrency-and-executors.md
+10_async-await-paradigm.md

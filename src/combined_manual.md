@@ -1504,7 +1504,7 @@ For this reason, we can decide to simplify the process by creating a runner comm
 ```toml
 [target.thumbv6m-none-eabi]
 rustflags = [ "-C", "link-arg=-Tlink.x", ]
-runner = 'qemu-system-arm -cpu cortex-m0 -machine microbit -nographic -kernel target/thumbv6m-none-eabi/debug/project_management -semihosting-config enable=on,target=native'
+runner = 'qemu-system-arm -cpu cortex-m0 -machine microbit -nographic -semihosting-config enable=on,target=native -kernel'
 ```
 
 - You can now test this new functionality with:
@@ -2426,7 +2426,7 @@ Semi-hosting is a mechanism that lets code  running on an ARM Cortex-M (or other
 4. Inside the dependencies sections of the `Cargo.toml` file, add the cortex-m semi-hosting crate following the instructions found in the previous step.
 5. Inside the `src/main.rs` file add a use clause to include the `dbg`, `debug` and `hprintln` macros from the `cortex_m_semihosting` crate.
 6. Inside the `for` loop within the `main()` function, add a call to the `dbg!()` to print the value of the `iteration` variable.
-7. Using the `hprintln!()` macro and the existing variables `user` and `quote`, generate the semi-hosted message: "Ferris says: Life moves pretty fast."
+7. Using the `hprintln!()` macro and the existing variables `user` and `quote`, generate the semi-hosted message: "Ferris says: Life moves pretty fast." 
 9. Save the all files and run the script: `./run_me.sh`. This script will compile the code, create a flash image file, load it onto the virtual board and finally display the semi-hosted messages originating from the virtual board.
 
 *Note(1):* You need to ensure that the "Qemu CPU MIPS" option seen is the diagram bellow is set to "Auto" this will make your virtual board run at a speed that is more manageable for human interactions.
@@ -2448,7 +2448,7 @@ At this point in time you should be able to see in the terminal window created o
 At  this point in time, when the program panics, it will simply enter an infinite loop as provided by the `panic_halt` crate. We now want to be able to create a more sophisticated panic function that prints some helpful message and neatly terminate the execution of the emulator.
 
 1. Comment out the use clause related to the `panic_halt` crate.
-2. Create a use clause that declares the existence of the `PanicInfo` data type:
+2. Create a use clause that declares the existence of the `PanicInfo` data type: 
 
 `use core::panic::PanicInfo;`
 
@@ -2469,14 +2469,14 @@ fn panic(info: &PanicInfo) -> ! {
 ```
 
 4. Trigger a panic!!! Using the `panic!()` macro,  just before the `main()` function infinite loop statement. Note that the `panic!()` macro expects a string slice as an argument.
-5. Save all of the modified files and run the `./run_me.sh` script.
+5. Save all of the modified files and run the `./run_me.sh` script. 
 
 You should now see the execution of the program as seen before however, this time you should get a panic message at the end (Segmentation Fault) to the PicSimLab program indicating the origin of the panic inside your program as well as the string literal used inside the `panic!()` call.
 
 **If you have time**
 In this exercise we opted to create a custom implementation of the `panic` function. There is a more pragmatic option that consists in using the `panic-semihosting` crate.
 
-1. Replace the exiting implementation of the custom `panic` function with the use of the `panic` macro provided by the `panic-semihosting` crate.
+1. Replace the exiting implementation of the custom `panic` function with the use of the `panic` macro provided by the `panic-semihosting` crate. 
 
 ## Part 2: Interactive debug
 
@@ -2496,7 +2496,7 @@ GDB offers different types of breakpoints. The two main types are the software b
 Nevertheless, hardware breakpoints are limited in numbers. These hardware breakpoints are typically used in flash regions of your program's memory.
 
 1. Navigate to the `Part_2` directory.
-2. Examine the provided code inside the file `src/main.rs`
+2. Examine the provided code inside the file `src/main.rs` 
 
 This file is complete and does not require any alterations at this point in time.
 
@@ -2537,7 +2537,7 @@ Repeat this action for the functions: `cause_hardfault`, `dummy_function`, and `
 ![GDB_continue](images/GDB_continue.png)
 
 3. Execute the `step` command again to enter the `hprintln!()` macro.
-4. Oops! We should not have done this... finish the currently executing function with the command: `finish`.
+4. Oops! We should not have done this... finish the currently executing function with the command: `finish`. 
 5. Move the next Rust statement (`dummy_function(9);`) by executing the `next` command.
 6. Your execution prompt should now be on the `dummy_function(9);` statement, enter the function with the command `step`.
 
@@ -2636,7 +2636,7 @@ https://docs.rs/cortex-m/0.7.7/cortex_m/peripheral/struct.DWT.html
 
 A simple way to establish how much relative time does it take for functions to execute we can sample the value of the cycle counter as we enter the function and again as we leave it. By subtracting those two values we will get an information about the execution time of a function.
 
-1. Locate the function `do_task_a()` inside the `main.rs` file.
+1. Locate the function `do_task_a()` inside the `main.rs` file. 
 2. At the start of the function, create a variable that holds a sample of the value of the `DWT::cycle_count()`.
 3. At the end of the same function subtract the the original cycle count value form the current `DWT::cycle_count()` value.
 4. Return the result of that subtraction.
@@ -4147,7 +4147,7 @@ This demonstrates that we can successfully link a Rust library with a C project 
 
 ### Aims
 
-In this exercise we will look at the dangers of stack overflows in an application.
+In this exercise we will look at the dangers of stack overflows in an application. 
 
 ### Background
 
@@ -4171,7 +4171,7 @@ The `use_stack` variable is filled with a different content each time the functi
 
 We can create an artificial `DATA` as a mutable static value and place it in the `.data` section of the memory. In the lectures we have seen that traditionally, the `.data` section is placed in RAM, just above the code sections (`.text`).
 
-Ideally, the stack will never grow far enough to get to the location of the `DATA` value inside the memory.
+Ideally, the stack will never grow far enough to get to the location of the `DATA` value inside the memory. 
 
 Well, you might have already guessed what we are about to do? Yes indeed, we are going to make this happen and as a result, we will overwrite valid values inside the `DATA` array with values from the stack.
 
@@ -4261,7 +4261,7 @@ Stops the CPU at startup and waits for a debugger to connect before beginning ex
 
 **semihosting-config enable=on**
 
-Enables semihosting operations. Semihosting is a mechanism for ARM Cortex-M processors to communicate I/O operations (like printf or file access) to the host machine (the computer running QEMU).
+Enables semihosting operations. Semihosting is a mechanism for ARM Cortex-M processors to communicate I/O operations (like printf or file access) to the host machine (the computer running QEMU). 
 
 - Inside a different terminal window, invoke GDB with:
 
@@ -4289,7 +4289,7 @@ break main.rs:lineNumber
 continue
 ```
 
-*Note*: You should see that the executable hit the infinite loop statement, bellow the call to factorial. This tells us that the factorial call worked without any issues.
+*Note*: You should see that the executable hit the infinite loop statement, bellow the call to factorial. This tells us that the factorial call worked without any issues. 
 
 - You can now close the QEMU emulator by pressing the keys `Ctrl+a` to get to the (qemu) prompt then type `quit` and press `enter`. On the gdb side, just type `quit` and press `enter` to leave the debugger.
 
@@ -4339,7 +4339,7 @@ gdb-multiarch target/thumbv7em-none-eabihf/debug/factorial-stack-overflow
 target extended-remote localhost:1234
 ```
 
-- Set a breakpoint on the line where the `loop {}` statement is located within the `factorial()` function. If our program was working properly, this line should never be reached!
+- Set a breakpoint on the line where the `loop {}` statement is located within the `factorial()` function. If our program was working properly, this line should never be reached! 
 
 ```console
 break main.rs:lineNumber
@@ -4355,7 +4355,7 @@ continue
 
 - Press `Ctrl+c` to get out of the infinite loop
 
-- Examine the content of memory with the command:
+- Examine the content of memory with the command: 
 
 ```console
 x/1024x 0x20000000
@@ -4374,7 +4374,7 @@ x/1024x 0x20000000
 0x200006d0   0x00000001  0xdeadbeef  0xaaaaaaaa  0xaaaaaaaa
 0x200006e0   0xaaaaaaaa  0xaaaaaaaa  0xaaaaaaaa  0xaaaaaaaa
 0x200006f0   0xaaaaaaaa  0xaaaaaaaa  0xaaaaaaaa  0xaaaaaaaa
-...
+... 
 ```
 
 *Note*: By scrolling up and down the memory content you should see that parts of the DATA array have been overwritten by values from the stack (here, 0xaaaaaaaa and others).
@@ -4382,7 +4382,7 @@ x/1024x 0x20000000
 This is bad news. Not only we are corrupting data but worst still, we do not get any errors triggered!
 
 
-## Part 2: Fixing the stack overflow with flip-link
+## Part 2: Fixing the stack overflow with flip-link 
 
 ### Aims
 
@@ -4487,7 +4487,7 @@ __stext
 
 - What do you see as a major change in the memory layout? In your opinion, what will happen as soon as the application experiences a stack overflow?
 
-This laboratory demonstrated a pragmatic option for creating a implicit stack boundary by causing an overflow into the flash region of the memory map. Nevertheless, at times, a simple boundary like this one isn't sufficient. For instance when you have multiple tasks running inside an operating system, each of these tasks requires its own stack with its own boundaries.
+This laboratory demonstrated a pragmatic option for creating a implicit stack boundary by causing an overflow into the flash region of the memory map. Nevertheless, at times, a simple boundary like this one isn't sufficient. For instance when you have multiple tasks running inside an operating system, each of these tasks requires its own stack with its own boundaries.  
 
 In the next part of this laboratory we will explore the use of a memory protection unit and the use of a `Vec`-like type in a `no_std` environment.
 
@@ -4520,48 +4520,48 @@ This process is repeated until all desired regions are configured. Once done, we
 Regions have an intrinsic priority scheme based on their number (index). In other words, when memory regions' definition overlap, the region with the highest index (0..7) overrides the settings of regions with lower indexes.
 This is useful to us since we would like to overlay a NO ACCESS region on top of our RAM region to create a stack limit.
 
-Here is the proposed memory layout based on the work we have already done in the previous steps. A new stack limit region is now placed at an arbitrary address: `0x200037F8`. This will allow us to witness that the application is working for a short amount of time before we will get a memory fault.
+Here is the proposed memory layout based on the work we have already done in the previous steps. A new stack limit region is now placed at an arbitrary address: `0x200037F8`. This will allow us to witness that the application is working for a short amount of time before we will get a memory fault. 
 
-```
-                ▲ 0xFFFFFFFF ┌─────────────────┐
-                │            │                 │
-                │            │                 │
-                │            │                 │
-       Region 0 │            └─────────────────┘
-         4 GB   │
-                │           ─────────────────────
-                │
-             ▲  │            ┌─────────────────┐
-             │  │            │                 │
-             │  │            │                 │
-             │  │            │                 │
-             │  │ 0x20005000 ├─────────────────┤
-             │  │            │                 │ .BSS   ▲
-             │  │            ├─────────────────┤        │
-    Region 2 │  │            │    0xDEADBEEF   │ .DATA  │
-      32KB   │  │            ├────────┬────────┤        │
-             │  │            │        │        │ STACK  │
-             │  │            │        │        │        │
-             │  │            │        ▼        │        │
-             │  │            │                 │        │ 20KB (RAM)
-          ▲  │  │            ├─────────────────┤        │
- Region 3 │  │  │            │    NO ACCESS    │        │
-    32B   │  │  │ 0x200037F8 ├─────────────────┤        │
-             │  │            │                 │        │
-             │  │            │                 │        │
-             │  │            │                 │        │
-             │  │ 0x20000000 └─────────────────┘        │
-                │
-                │           ─────────────────────
-                │
-             ▲  │            ┌─────────────────┐
-             │  │            │                 │        ▲
-    Region 1 │  │            │                 │ .TEXT  │
+```                                                                     
+                ▲ 0xFFFFFFFF ┌─────────────────┐                     
+                │            │                 │                     
+                │            │                 │                     
+                │            │                 │                     
+       Region 0 │            └─────────────────┘                     
+         4 GB   │                                                    
+                │           ─────────────────────                    
+                │                                                    
+             ▲  │            ┌─────────────────┐                     
+             │  │            │                 │                     
+             │  │            │                 │                     
+             │  │            │                 │                     
+             │  │ 0x20005000 ├─────────────────┤                     
+             │  │            │                 │ .BSS   ▲            
+             │  │            ├─────────────────┤        │            
+    Region 2 │  │            │    0xDEADBEEF   │ .DATA  │            
+      32KB   │  │            ├────────┬────────┤        │            
+             │  │            │        │        │ STACK  │            
+             │  │            │        │        │        │            
+             │  │            │        ▼        │        │            
+             │  │            │                 │        │ 20KB (RAM) 
+          ▲  │  │            ├─────────────────┤        │     
+ Region 3 │  │  │            │    NO ACCESS    │        │            
+    32B   │  │  │ 0x200037F8 ├─────────────────┤        │            
+             │  │            │                 │        │            
+             │  │            │                 │        │            
+             │  │            │                 │        │            
+             │  │ 0x20000000 └─────────────────┘        │            
+                │                                                    
+                │           ─────────────────────                    
+                │                                                    
+             ▲  │            ┌─────────────────┐                     
+             │  │            │                 │        ▲            
+    Region 1 │  │            │                 │ .TEXT  │            
        1MB   │  │            │                 │        │ 1MB (FLASH)
-             │  │ 0x08000000 ├─────────────────┤        │
-                │            │                 │
-                │            │                 │
-                │ 0x00000000 └─────────────────┘
+             │  │ 0x08000000 ├─────────────────┤        │            
+                │            │                 │                     
+                │            │                 │                     
+                │ 0x00000000 └─────────────────┘                     
 ```
 
 For this exercise, each of the memory regions' configuration will be pushed into an `ArrayVec` variable. This variable will then be sent to a generic MPU configuration function that will assign these settings directly onto the MPU registers using unsafe regisstackster accesses.
@@ -4630,7 +4630,7 @@ fn configure_mpu(regions: &ArrayVec<RegionConfig, 8>) {
             mpu.rasr.write(region.attributes | 1);
         }
 
-        // Enable the MPU
+        // Enable the MPU 
         mpu.ctrl.write(1);
 
         // Ensure changes take effect immediately
@@ -4712,7 +4712,7 @@ cargo build
 arm-none-eabi-nm target/thumbv7em-none-eabihf/debug/factorial-stack-overflow
 ```
 
-*Note*: These values will differ slightly from the values we saw in the previous exercise due to the fact that we now have additional functions and data structures. Nevertheless the locations of these symbols should still agree with the content of the `memory.x` definitions.
+*Note*: These values will differ slightly from the values we saw in the previous exercise due to the fact that we now have additional functions and data structures. Nevertheless the locations of these symbols should still agree with the content of the `memory.x` definitions.  
 
 #### 3.4 Running the code
 
@@ -5629,7 +5629,13 @@ arm-none-eabi-nm -n target/thumbv6m-none-eabi/debug/app
 
 #### 3.2 Linker optimisations
 
-- Disassemble the image file and observe its content inside the file `dump.s`by executing the following command:
+- Open `.cargo/config.toml` and **uncomment** the `--no-gc-sections` flag to disable the linker's dead-section removal:
+
+```toml
+"-C", "link-arg=--no-gc-sections",
+```
+
+- Rebuild the project and disassemble the image into dump.s:
 
 ```console
 arm-none-eabi-objdump -S target/thumbv6m-none-eabi/debug/app > dump.s
@@ -5639,28 +5645,37 @@ arm-none-eabi-objdump -S target/thumbv6m-none-eabi/debug/app > dump.s
 
 `Disassembly of section .code:`
 
-- Observe the expected presence of the `reverse_bytes_sw` function and the unexpected presence of the `unused_reverse_bytes_sw` function.
+- Observe the expected presence of `reverse_bytes_sw` and the unexpected presence of
+`unused_reverse_bytes_sw`. 
 
-This is because the linker has not been instructed to optimise unused sections of this image.
+This is because the linker has been instructed to keep all sections,
+including those that are never referenced by any code path reachable from the entry point.
 
-- If you are curious, you can run the following command and search the generated `main.s` assembly file to see if you can find the `unused_reverse_bytes_sw` function:
+- If you are curious, you can run the following command and search the generated `main.s` assembly
+file to confirm that `unused_reverse_bytes_sw` is also present at the compiler output level —
+before any linker removal takes place:
 
-```console
-rustc ./src/main.rs -C opt-level=0 --emit asm --target thumbv6m-none-eabi
-```
+`rustc ./src/main.rs -C opt-level=0 --emit asm --target thumbv6m-none-eabi`
 
-This is consistent we what we observe inside the object file. However, we do not desire to keep dead code in our binary. As a result we are going to force its removal though link time optimisation.
-
-- Add the following directive the the `[profile.dev]` section of the `Cargo.toml` file.
+- Dead code wastes flash memory on an embedded target. To remove it, re-open `.cargo/config.toml`
+and comment out the `--no-gc-sections` flag, restoring the default behaviour:
 
 ```toml
-lto = true
+# "-C", "link-arg=--no-gc-sections",
 ```
 
-- Re-run the previous compilation steps and disassembly.
+- Rebuild and disassemble again. You should now observe that unused_reverse_bytes_sw is gone from
+the image. The linker achieves this because Rust compiles each function into its own ELF section
+(e.g. `.text.unused_reverse_bytes_sw`). With `--gc-sections` active, the linker walks the
+reference graph from the entry point (`_start`) and discards every section that is unreachable,
+including our unused function.
 
-You should not be able to see that the unused function has been optimised out of the image file.
-
+> Note on LTO: Link Time Optimisation (lto = true in `Cargo.toml`) is a separate mechanism
+that operates at the LLVM IR level before the linker runs. It enables whole-program optimisations
+such as cross-crate inlining and constant propagation on functions that are used. It does
+not remove unused functions marked `#[no_mangle]`, because the compiler treats those as
+potentially callable from external code and preserves them. Dead-code removal for such functions
+is solely the responsibility of `--gc-sections`.
 
 
 # Concurrency and Executors
@@ -5683,35 +5698,178 @@ For these many reasons, state machines are seen as a pragmatic compromise betwee
 
 In this exercise we have purposely created a scenario where different part of the software need to be evaluated at different rates depending on their nature.
 
-The aim of this program is to create a smart emergency cut-off mechanism. This mechanism is made of two distinct thread of execution.
+The aim of this program is to create a smart emergency cut-off mechanism. This mechanism is made of two distinct thread of execution. 
 
-1. A cooling (fan) thread that when started, runs for a set duration then come to a stop until manually re-started. When the fan is running, it is possible to cause a premature stop via a safety thread intervention. In this case, the cooling fan will only be able to be restarted if the safety mechanism has been manually reset.
-2. The Safety thread starts in a monitoring state, counting the number of failure events since it was started. When that number reaches 3, the safety thread causes the fan to stop prematurely. At this point, the only way to get back to a normal execution is by resetting the safety logic and separately re-starting the fan.
-
-As a side point, this program also uses a state machine as a simple way to create de-bouncing logic for the input buttons.
-
-### Actions
-
-#### 1. Video recordings
-
-The explanations for the various part of the program can be found inside your local exercise 9 directory:
-
-##### State machines
-
-The two main state machines look like this:
+1. A cooling (fan) thread that when started, runs for a set duration then come to a stop until manually re-started. When the fan is running, it is possible to cause a premature stop via a safety thread intervention. In this case, the cooling fan will only be able to be restarted if the safety mechanism has been manually reset. 
+1. The Safety thread starts in a monitoring state, counting the number of failure events since it was started. When that number reaches 3, the safety thread causes the fan to stop prematurely. At this point, the only way to get back to a normal execution is by resetting the safety logic and separately re-starting the fan.
 
 ![fan_sm_and_security_sm.drawio](images/fan_sm_and_security_sm.drawio.png)
 
-- Based on this understanding of the structure of state machines, examine the state machine used for debouncing the buttons and see if you can make sense of its implementation and behaviour.
+As a side point, this program also uses a state machine as a simple way to create de-bouncing logic for the input buttons.
 
-##### The `main()` function
+**The `main()` function**
 
 The state machines' interaction via channels is demonstrated here:
 
 ![button_sm.drawio](images/button_sm.drawio.png)
 
+### Actions
+
+#### 1. Video recordings
+
+The explanations for the various part of the program can be found inside the three video files:
+
+01_State_machines.mkv
+
+02_The_main_function.mkv
+
+- Based on this understanding of the structure of state machines, examine the state machine used for debouncing the buttons and see if you can make sense of its implementation and behaviour. 
+
 - Based on your understanding of the communication network between the state machines and the `restart_channel`, see if you can make sense of how the other channels are connected between the other buttons and their associated state machines.
 - Looking at the `Channel` abstract data type definition can you identify how we are restricting the method used on it depending on we are accessing it from a sender perspective or from a receiver perspective?
-- Can you understand why is this a good idea to segregate those access methods?
+- Can you understand why is this a good idea to segregate those access methods? 
 
-##### Programming the hardware and executing
+#### 2. Programming the hardware and executing
+
+The procedure used to program a physical board is demonstrated in the following video:
+
+03_Board_programming.mkv
+
+# The Async and Await Paradim
+
+## Part 1: The future is now!
+
+### Aims
+
+In this first part we will want to show that the presence of `.await` alone does not guarantee that a task will suspend or that the execution will switch to another task (yielding to the executor). This demonstrates the special case where a future is immediately ready, so each task tends to keep running straight through its loop body without meaningful interleaving.
+
+### Background
+
+In Rust, an `async` `fn` does not run immediately when called; it creates a *future*, which is a value representing work that can be polled toward completion. Writing `.await` on that future tells the compiler to keep polling it until it becomes ready. If the future is not ready yet, the current task yields, and the executor can go run something else. If the future is already ready, `.await` completes immediately and the task continues without suspension. 
+
+In this code the function: `ready_immediately()` is an `async` function whose future is ready right away, so awaiting it does not create real scheduling points. Embassy’s executor is still in charge of polling the tasks, but it has little opportunity to switch between them because the awaited work finishes immediately.
+
+### Actions
+
+#### 1. Examining the existing code
+
+- Find the attribute `#[embassy_executor::task]` for the `thread_one()` function. This attribute tells Embassy that this function can be spawned and run by the `async` executor.
+
+- Inside the `thread_one()` we call the `ready_immediately(i).await`. Examine the code used inside this function. 
+
+As you can observe, the `ready_immediately()` function returns the same value immediately. Because that *future* is ready right away, the `.await` does not cause any meaningful suspension. After the `.await` completes, the task prints a message showing the returned value.
+
+Once all three iterations are finished, the `thread_one()`  task prints done. It then signals `THREAD_ONE_DONE`, which tells the rest of the program that this task has completed.
+
+- Search inside the code, the place where the `THREAD_ONE_DONE` information is used to synchronise the progression of the code.
+
+#### 2. Compile and run
+
+- Run the code and observe the results by using the command:
+
+`cargo run`
+
+You should be able to see the uninterrupted execution of the full loop as expected.
+
+#### 3. Adding our own thread
+
+- You will now add a new thread called `thread_two()` that iterates 3 times in the very same way as for `thread_one()` but this time, you will use the values 100, 101, 102 instead of 1, 2, 3.
+
+- Since we want this `thead_two()` function to run as a thread it will need to be spawned inside the `main()` function. Modify the code of `main()` to read:
+
+```rust
+spawner.spawn(thread_one()).unwrap();
+spawner.spawn(thread_two()).unwrap();
+THREAD_ONE_DONE.wait().await;
+THREAD_TWO_DONE.wait().await;
+```
+
+#### 4. Compile and run the updated code
+
+- Run the code and observe the results by using the command:
+
+`cargo run`
+
+This new code should now run both threads sequentially and uninterrupted. This is because in both scenarios, when we call `.await` on the function `ready_immediately(i).await`, we do not yield as, the expected *future* is right now!
+
+
+## Part 2: Yielding in turn
+
+### Aims
+
+Next, we are going to create a much more relevant implementation of multi-threading. We want to be able to run two threads independently from one another with endemic update rates. Once done, we should be able to observe asynchronous activities between the two thread as well as a yielding operation, thereby allowing the executor to move from one thread of execution to another. 
+
+### Background
+
+In part 1. We used *futures* along with the `await` function. However, that response (in the future) occurred immediately. This, in turn meant that the executor did not need to switch to a different task. In effect, no yielding occurred in that earlier scenario. By awaiting on a function that can consume time, we create an opportunity to witness a yielding process.
+
+### Actions
+
+#### 1. Creating a producer thread
+
+Here is the code for a producer thread:
+
+```rust
+use embassy_sync::channel::Channel;
+static CHANNEL: Channel<CriticalSectionRawMutex, u8, 4> = Channel::new();
+
+#[embassy_executor::task]
+async fn producer_thread() {
+    let sender = CHANNEL.sender();
+
+    for i in 0..=9 {
+        let _ = hprintln!("producer: ready to send {}", i);
+        sender.send(i).await;
+        let _ = hprintln!("producer: queued {}", i);
+
+        if i != 9 {
+            Timer::after_millis(50).await;
+        }
+    }
+
+    let _ = hprintln!("producer: done");
+}
+```
+
+This code defines a new `async` function (our producer thread). This thread creates a local variable `sender` that is a specialised version of the `Channel` type. This sender variable is only able to use the interface functions' of the `Channel` type that are used, for sending values.
+
+When the `send()` method is called on the `sender` variable, we do a *blocking* write call onto the `CHANNEL`, attempting to push a new value inside the `CHANNEL` with a constrained amount of entries. 
+
+As soon the write succeeds, we wait for an additional 50 ms before sending the next value to the `CHANNEL`. Each time we use `.await` in this code, we have an opportunity to yield back the control to the executer and move the execution to another pending thread.
+
+- Add this code to the existing `main.rs` file.
+
+#### 2. Creating a consumer thread
+
+Based on the existing `producer_thread()` function, create your own `consumer_thread()` function. This time however, you will need to create a `reciever` variable with the following statement:
+
+```rust
+let receiver = CHANNEL.receiver();
+```
+
+To retrieve a value from the connected channel, you will need the following expression: `receiver.receive().await`.
+
+Create a loop that will execute every 180 ms until the last value (`9`) sent by the `sender_thread()` function. Once done, raise the `CHANNEL_DEMO_DONE` signal.  
+
+#### 3. Spawning the producer and consumer threads
+
+Just like with the part 1 of this exercise, you will need to spawn the two threads: `producer_thread()` and `consumer_thread()`.
+
+- Add a couple of spawning statements to the `main()` function and finally, add a synchronisation statement such as:  `CHANNEL_DEMO_DONE.wait().await;` before printing a message indicating the end of the code's execution.
+
+#### 4. Compile and run the updated code
+
+- Run the code and observe the results by using the command:
+
+`cargo run`
+
+You should now be able to see interleaved executions of both threads due to their varying update rates. Additionally you can see how the consumer thread is able to create back pressure onto the producer thread through the depth configuration value (`4`) used by the `CHANNEL` static.
+
+> Note: It seems impossible to be able to use a global variable between two threads of execution in Rust. More so, if this channel is defined as a non mutable static. This is achived here via a couple of mechanisms; namely: interior mutability and a mutex used within a critical section. This complex type definition allows us to modify a non mutable static value (interior mutability) and do so in a mutually exclusive way, whilst interrupts are temporarily disabled. Combined together this guaranty a race conditions free access to a shared variable.
+
+ 
+
+
+
+
+

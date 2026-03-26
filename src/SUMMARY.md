@@ -9,4 +9,4 @@
 - [Bringing a Baremetal System to Life](./07_bringing-a-baremetal-system-to-life.md)
 - [Rust Compiler and Linker Optimisations](./08_rust-compiler-and-linker-optimisations.md)
 - [Concurrency and Executors](./09_concurrency-and-executors.md)
-
+- [Async and Await Paradigm](./10_async-await-paradigm.md)

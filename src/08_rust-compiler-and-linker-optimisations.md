@@ -538,7 +538,13 @@ arm-none-eabi-nm -n target/thumbv6m-none-eabi/debug/app
 
 #### 3.2 Linker optimisations
 
-- Disassemble the image file and observe its content inside the file `dump.s`by executing the following command:
+- Open `.cargo/config.toml` and **uncomment** the `--no-gc-sections` flag to disable the linker's dead-section removal:
+
+```toml
+"-C", "link-arg=--no-gc-sections",
+```
+
+- Rebuild the project and disassemble the image into dump.s:
 
 ```console
 arm-none-eabi-objdump -S target/thumbv6m-none-eabi/debug/app > dump.s
@@ -548,25 +554,34 @@ arm-none-eabi-objdump -S target/thumbv6m-none-eabi/debug/app > dump.s
 
 `Disassembly of section .code:`
 
-- Observe the expected presence of the `reverse_bytes_sw` function and the unexpected presence of the `unused_reverse_bytes_sw` function.
+- Observe the expected presence of `reverse_bytes_sw` and the unexpected presence of
+`unused_reverse_bytes_sw`. 
 
-This is because the linker has not been instructed to optimise unused sections of this image.
+This is because the linker has been instructed to keep all sections,
+including those that are never referenced by any code path reachable from the entry point.
 
-- If you are curious, you can run the following command and search the generated `main.s` assembly file to see if you can find the `unused_reverse_bytes_sw` function:
+- If you are curious, you can run the following command and search the generated `main.s` assembly
+file to confirm that `unused_reverse_bytes_sw` is also present at the compiler output level —
+before any linker removal takes place:
 
-```console
-rustc ./src/main.rs -C opt-level=0 --emit asm --target thumbv6m-none-eabi
-```
+`rustc ./src/main.rs -C opt-level=0 --emit asm --target thumbv6m-none-eabi`
 
-This is consistent we what we observe inside the object file. However, we do not desire to keep dead code in our binary. As a result we are going to force its removal though link time optimisation.
-
-- Add the following directive the the `[profile.dev]` section of the `Cargo.toml` file. 
+- Dead code wastes flash memory on an embedded target. To remove it, re-open `.cargo/config.toml`
+and comment out the `--no-gc-sections` flag, restoring the default behaviour:
 
 ```toml
-lto = true
+# "-C", "link-arg=--no-gc-sections",
 ```
 
-- Re-run the previous compilation steps and disassembly.
+- Rebuild and disassemble again. You should now observe that unused_reverse_bytes_sw is gone from
+the image. The linker achieves this because Rust compiles each function into its own ELF section
+(e.g. `.text.unused_reverse_bytes_sw`). With `--gc-sections` active, the linker walks the
+reference graph from the entry point (`_start`) and discards every section that is unreachable,
+including our unused function.
 
-You should not be able to see that the unused function has been optimised out of the image file.
-
+> Note on LTO: Link Time Optimisation (lto = true in `Cargo.toml`) is a separate mechanism
+that operates at the LLVM IR level before the linker runs. It enables whole-program optimisations
+such as cross-crate inlining and constant propagation on functions that are used. It does
+not remove unused functions marked `#[no_mangle]`, because the compiler treats those as
+potentially callable from external code and preserves them. Dead-code removal for such functions
+is solely the responsibility of `--gc-sections`.
