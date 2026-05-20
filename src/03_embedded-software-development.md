@@ -610,7 +610,7 @@ fn main() -> ! {
 - Run a `cargo check` to check if there are any errors in the code
 - Re-run the `./run_me.sh` command. This should yield the same outcome as the previous part of this exercise. In other words a wink!
 
-This demonstrates how an abstraction layer can be user created. This is generally intended to prevent the user from having to write unsafe code herself/himself The same method could be used to create a peripheral abstraction for the GPIO and any of the other core or MCU peripherals.
+This demonstrates how an abstraction layer can be user created. This is generally intended to prevent the user from having to write unsafe code themselves. The same method could be used to create a peripheral abstraction for the GPIO and any of the other core or MCU peripherals.
 
 ## Part 4: Using an Existing HAL
 
@@ -679,9 +679,9 @@ There are multiple ways to output messages from a bare-metal application. One of
   - stm32f1xx_hal::serial::Serial
   - core::fmt::Write
 
-Looking at the [crate's documentation](https://docs.rs/stm32f1xx-hal/latest/stm32f1xx_hal/serial/index.html) we can get a fair idea of the steps required to create a UART instance in our own code.
+Looking at the [crate's documentation](https://docs.rs/stm32f1xx-hal/0.10.0/stm32f1xx_hal/) we can get a fair idea of the steps required to create a UART instance in our own code.
 
-- Following the example code inside the [UART documentation](https://docs.rs/stm32f1xx-hal/latest/stm32f1xx_hal/serial/index.html), create the following variable:
+- Following the example code inside the [UART documentation](https://docs.rs/stm32f1xx-hal/0.10.0/stm32f1xx_hal/serial/), create the following variable:
 
   - flash
   - rcc
@@ -726,7 +726,7 @@ We will now want to add some functionality to the exiting program such that when
 
 Navigate to the code sections inside the `main.rs` file marked as **[TODO 4.3]** and compete the following the subsequent (in order of appearance in the code) guidelines:
 
-- Add the `stm32f1xx_hal::{i2c::{BlockingI2c, DutyCycle, Mode,}` use clause
+- Add the `stm32f1xx_hal::i2c::{BlockingI2c, DutyCycle, Mode}` use clause
 
 - Create a structure named `Coeffs`, representing the I²C sensor with the fields `ac5`, `ac6`, `mc`, `md` all of type `i16`
 

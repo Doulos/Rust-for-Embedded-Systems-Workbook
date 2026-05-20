@@ -128,9 +128,6 @@ Just like with the part 1 of this exercise, you will need to spawn the two threa
 
 You should now be able to see interleaved executions of both threads due to their varying update rates. Additionally you can see how the consumer thread is able to create back pressure onto the producer thread through the depth configuration value (`4`) used by the `CHANNEL` static.
 
-> Note: It seems impossible to be able to use a global variable between two threads of execution in Rust. More so, if this channel is defined as a non mutable static. This is achived here via a couple of mechanisms; namely: interior mutability and a mutex used within a critical section. This complex type definition allows us to modify a non mutable static value (interior mutability) and do so in a mutually exclusive way, whilst interrupts are temporarily disabled. Combined together this guaranty a race conditions free access to a shared variable.
+> Note: It seems impossible to be able to use a global variable between two threads of execution in Rust. More so, if this channel is defined as a non mutable static. This is achieved here via a couple of mechanisms; namely: interior mutability and a mutex used within a critical section. This complex type definition allows us to modify a non mutable static value (interior mutability) and do so in a mutually exclusive way, whilst interrupts are temporarily disabled. Combined together this guarantee a race condition free access to a shared variable.
 
- 
-
-
-
+-  Exit the QEMU console with `Ctrl+a` `Ctrl+c`.

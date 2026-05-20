@@ -64,10 +64,11 @@ nrf51-hal = {version = "0.18.0", features = ["rt"]}
 
 **Note**: The feature field of the `nrf51-hal` crate is set to "rt". This done to insure that the necessary runtime setup code related to this MCU is included. In particular the vector table's entries.
 
-- As a last dependency, you will need to add a crate used to provide semi-hosting capabilities for printing user messages onto a console window with the following entry:
+- As a last dependencies, you will need to add crates used to provide semi-hosting capabilities for printing user messages onto a console window and panic handling with the following entries:
 
 ```
 cortex-m-semihosting = "0.5.0"
+panic-semihosting = "0.6.0"
 ```
 
 #### 1.3 Completing the `config.toml` file

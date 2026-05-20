@@ -709,6 +709,7 @@ We will need to tell cargo about our new required dependencies. This is done ins
 - Open the file and alter the file such that it looks like this:
 
 ```toml
+[package]
 name = "app"
 version = "0.1.0"
 edition = "2021"
@@ -934,10 +935,11 @@ nrf51-hal = {version = "0.18.0", features = ["rt"]}
 
 **Note**: The feature field of the `nrf51-hal` crate is set to "rt". This done to insure that the necessary runtime setup code related to this MCU is included. In particular the vector table's entries.
 
-- As a last dependency, you will need to add a crate used to provide semi-hosting capabilities for printing user messages onto a console window with the following entry:
+- As a last dependencies, you will need to add crates used to provide semi-hosting capabilities for printing user messages onto a console window and panic handling with the following entries:
 
 ```
 cortex-m-semihosting = "0.5.0"
+panic-semihosting = "0.6.0"
 ```
 
 #### 1.3 Completing the `config.toml` file
@@ -2129,7 +2131,7 @@ fn main() -> ! {
 - Run a `cargo check` to check if there are any errors in the code
 - Re-run the `./run_me.sh` command. This should yield the same outcome as the previous part of this exercise. In other words a wink!
 
-This demonstrates how an abstraction layer can be user created. This is generally intended to prevent the user from having to write unsafe code herself/himself The same method could be used to create a peripheral abstraction for the GPIO and any of the other core or MCU peripherals.
+This demonstrates how an abstraction layer can be user created. This is generally intended to prevent the user from having to write unsafe code themselves. The same method could be used to create a peripheral abstraction for the GPIO and any of the other core or MCU peripherals.
 
 ## Part 4: Using an Existing HAL
 
@@ -2198,9 +2200,9 @@ There are multiple ways to output messages from a bare-metal application. One of
   - stm32f1xx_hal::serial::Serial
   - core::fmt::Write
 
-Looking at the [crate's documentation](https://docs.rs/stm32f1xx-hal/latest/stm32f1xx_hal/serial/index.html) we can get a fair idea of the steps required to create a UART instance in our own code.
+Looking at the [crate's documentation](https://docs.rs/stm32f1xx-hal/0.10.0/stm32f1xx_hal/) we can get a fair idea of the steps required to create a UART instance in our own code.
 
-- Following the example code inside the [UART documentation](https://docs.rs/stm32f1xx-hal/latest/stm32f1xx_hal/serial/index.html), create the following variable:
+- Following the example code inside the [UART documentation](https://docs.rs/stm32f1xx-hal/0.10.0/stm32f1xx_hal/serial/), create the following variable:
 
   - flash
   - rcc
@@ -2245,7 +2247,7 @@ We will now want to add some functionality to the exiting program such that when
 
 Navigate to the code sections inside the `main.rs` file marked as **[TODO 4.3]** and compete the following the subsequent (in order of appearance in the code) guidelines:
 
-- Add the `stm32f1xx_hal::{i2c::{BlockingI2c, DutyCycle, Mode,}` use clause
+- Add the `stm32f1xx_hal::i2c::{BlockingI2c, DutyCycle, Mode}` use clause
 
 - Create a structure named `Coeffs`, representing the I²C sensor with the fields `ac5`, `ac6`, `mc`, `md` all of type `i16`
 
@@ -2980,6 +2982,8 @@ rm -rf ~/.picsimlab
 
 At this point, if all went well you should be able to see the original message printed on the UART terminal window along with the encrypted version and finally the deciphered message, identical to the original message.
 
+> Note: The encryption used is not guaranteed to leave a UTF-8 data inside the String so this encryption example is potentially leading to undefined behaviour. This code is only useful in the context of this exercise.
+
 This conclude this FFI demonstration where we manually called C function inside a C library from the Rust code.
 
 
@@ -3437,7 +3441,7 @@ unsigned int
 - Navigate to the directory: `Part_3/c_project/external/include`
 - Create a header file named:
 
-`my_rust-lib.h`
+`my_rust_lib.h`
 
 - Place the following function declaration inside of it:
 
@@ -3492,6 +3496,10 @@ LDLIBS += -lmy_rust_lib -static
 ```
 Now that we have a better understanding about the build process for the C project, we can now proceed with it.
 
+In order to avoid having to recompile the original `LibOpenCM3` library as we previously did in section 2.1:
+
+- Simply, copy the file: `Part_2/c_project/libopencm3/lib/libopencm3_stm32f1.a` inside: `Part_3/c_project/libopencm3/lib/`.
+
 - Inside the directory `Part_3/c_project/my-project` execute the command
 
 `make V=1`
@@ -3529,7 +3537,7 @@ Unfortunately, the automatically generated C project template is generic, we wil
 
 On the Rust side the project was created with the crate template: `cortex-m-quickstart`.
 
-The `memory.x` and the `Cargo.toml` and `.cargo/config.toml` file were all tuned specifically to accommodate are selected MCU target. Most of these operations were demonstrated in previous exercises hence, we are not asking you to repeat them here.
+The `memory.x` and the `Cargo.toml` and `.cargo/config.toml` file were all tuned specifically to accommodate our selected MCU target. Most of these operations were demonstrated in previous exercises hence, we are not asking you to repeat them here.
 
 The objective of this exercise will be to use a logging function belonging to a Rust library from the C code.
 
@@ -3801,6 +3809,8 @@ Although this workshop isn't about learning how to create Makefiles, it is worth
 
 With these information in mind replace the content of the existing `Part_4/c_project/my-project/Makefile` file with this code:
 
+<!-- mdbook-lint-disable MD010 -->
+
 ```
 PROJECT = blink_led
 BUILD_DIR = bin
@@ -3830,213 +3840,24 @@ include ../rules.mk
 include $(OPENCM3_DIR)/mk/genlink-rules.mk
 ```
 
+<!-- mdbook-lint-enable MD010 -->
+
 #### 4.9 Fine tuning the rules.mk file
 
-Unfortunately, once again the rules.mk file defining global makefiles settings isn't perfect for our application. It will need to be fine-tuned to allow the use of the imported Rust library along with some linker flags tuning. This will cater for the latest versions of the GNU linker's requirements.
+Unfortunately, once again the `rules.mk` file defining global makefiles settings isn't perfect for our application. It will need to be fine-tuned to allow the use of the imported Rust library along with some linker flags tuning. This will cater for the latest versions of the GNU linker's requirements.
 
-These changes are fairly minimal in number but highly significant in their outcome. Once again, in an effort to reduce potential typos or mistakes you will be asked to replace the existing code with the provided one. Nevertheless, it might be interesting for you, to diff the content of the original file with the new content. You should see that the changes are mainly related to the definitions of the `TGT_LDFLAGS` variable. In particular the ordering of the flags used in the command line as well as some small tuning such as:
+These changes are fairly minimal in number but highly significant in their outcome. Once again, in an effort to reduce potential typos or mistakes you will be asked to replace the existing code with the provided one. 
+
+- Rename the existing `Part_4/c_project/rules.mk` to `Part_4/c_project/rules_original.mk`
+- Copy the `Solutions_Part_4/c_project/rules.mk` to `Part_4/c_project/rules.mk`.
+
+It might be interesting for you, to `diff` the content of the original file with the new content. You should see that the changes are mainly related to the definitions of the `TGT_LDFLAGS` variable. In particular the ordering of the flags used in the command line as well as some small tuning such as:
 
 ```
 TGT_LDFLAGS += -z noexecstack
 ```
 
 Used to avoid warning messages related to the executability of the stack region.
-
-Feel free to decide if you want to execute the diff command to see those variations.
-
-- Open the `Part_4/c_project/rules.mk`
-
-**Note**: In Makefiles, the **TAB character has a crucial syntactic role**: it indicates command lines that should be executed for a given target. Specifically, any command line associated with a target must begin with a **TAB character** (not spaces).  For example:
-
-```
-target: dependencies
-<TAB> command
-```
-
-- Replace the existing code with the following code:
-
-```
-# This version of rules.mk expects the following to be defined before
-# inclusion..
-### REQUIRED ###
-# OPENCM3_DIR - duh
-# PROJECT - will be the basename of the output elf, eg usb-gadget0-stm32f4disco
-# CFILES - basenames only, eg main.c blah.c
-# CXXFILES - same for C++ files. Must have cxx suffix!
-# DEVICE - the full device name, eg stm32f405ret6
-#  _or_
-# LDSCRIPT - full path, eg ../../examples/stm32/f4/stm32f4-discovery/stm32f4-discovery.ld
-# OPENCM3_LIB - the basename, eg: opencm3_stm32f4
-# OPENCM3_DEFS - the target define eg: -DSTM32F4
-# ARCH_FLAGS - eg, -mthumb -mcpu=cortex-m4 -mfloat-abi=hard -mfpu=fpv4-sp-d16
-#    (ie, the full set of cpu arch flags, _none_ are defined in this file)
-#
-### OPTIONAL ###
-# INCLUDES - fully formed -I paths, if you want extra, eg -I../shared
-# BUILD_DIR - defaults to bin, should set this if you are building multiarch
-# OPT - full -O flag, defaults to -Os
-# CSTD - defaults -std=c99
-# CXXSTD - no default.
-# OOCD_INTERFACE - eg stlink-v2
-# OOCD_TARGET - eg stm32f4x
-#    both only used if you u         se the "make flash" target.
-# OOCD_FILE - eg my.openocd.cfg
-#    This overrides interface/target above, and is used as just -f FILE
-### TODO/FIXME/notes ###
-# No support for stylecheck.
-# No support for BMP/texane/random flash methods, no plans either
-# No support for magicall y finding the library.
-# C++ hasn't been actually tested with this..... sorry bout that. ;)
-# Second expansion/secondary not set, add this if you need them.
-
-BUILD_DIR ?= bin
-OPT ?= -Os
-CSTD ?= -std=c99
-
-# Be silent per default, but 'make V=1' will show all compiler calls.
-# If you're in  sane, V=99 will print out all sorts of things.
-V?=0
-ifeq ($(V),0)
-Q	:= @
-NULL	:= 2>/dev/null
-endif
-
-# Tool paths.
-PREFIX	?= arm-none-eabi-
-CC	= $(PREFIX)gcc
-CXX	= $(PREFIX)g++
-LD	= $(PREFIX)gcc
-OBJCOPY	= $(PREFIX)objcopy
-OBJDUMP	= $(PREFIX)objdump
-OOCD	?= openocd
-
-OPENCM3_INC = $(OPENCM3_DIR)/include
-
-# Inclusion of library header files
-INCLUDES += $(patsubst %,-I%, . $(OPENCM3_INC) )
-
-OBJS = $(CFILES:%.c=$(BUILD_DIR)/%.o)
-OBJS += $(CXXFILES:%.cxx=$(BUILD_DIR)/%.o)
-OBJS += $(AFILES:%.S=$(BUILD_DIR)/%.o)
-GENERATED_BINS = $(PROJECT).elf $(PROJECT).bin $(PROJECT).map $(PROJECT).list $(PROJECT).lss
-
-TGT_CPPFLAGS += -MD
-TGT_CPPFLAGS += -Wall -Wundef $(INCLUDES)
-TGT_CPPFLAGS += $(INCLUDES) $(OPENCM3_DEFS)
-
-TGT_CFLAGS += $(OPT) $(CSTD) -ggdb3
-TGT_CFLAGS += $(ARCH_FLAGS)
-TGT_CFLAGS += -fno-common
-TGT_CFLAGS += -ffunction-sections -fdata-sections
-TGT_CFLAGS += -Wextra -Wshadow -Wno-unused-variable -Wimplicit-function-declaration
-TGT_CFLAGS += -Wredundant-decls -Wstrict-prototypes -Wmissing-prototypes
-
-TGT_CXXFLAGS += $(OPT) $(CXXSTD) -ggdb3
-TGT_CXXFLAGS += $(ARCH_FLAGS)
-TGT_CXXFLAGS += -fno-common
-TGT_CXXFLAGS += -ffunction-sections -fdata-sections
-TGT_CXXFLAGS += -Wextra -Wshadow -Wredundant-decls  -Weffc++
-
-TGT_ASFLAGS += $(OPT) $(ARCH_FLAGS) -ggdb3
-
-TGT_LDFLAGS += -T$(LDSCRIPT) -nostartfiles
-TGT_LDFLAGS += $(ARCH_FLAGS)
-TGT_LDFLAGS += -specs=nano.specs
-TGT_LDFLAGS += -z noexecstack
-TGT_LDFLAGS += -Wl,--gc-sections
-TGT_LDFLAGS += -L$(OPENCM3_DIR)/lib -L$(EXTERNAL_LIB_PATH)
-# OPTIONAL
-#TGT_LDFLAGS += -Wl,-Map=$(PROJECT).map
-ifeq ($(V),99)
-TGT_LDFLAGS += -Wl,--print-gc-sections
-endif
-
-# Linker script generator fills this in for us.
-ifeq (,$(DEVICE))
-LDLIBS += -l$(OPENCM3_LIB)
-endif
-# nosys is only in newer gcc-arm-embedded...
-#LDLIBS += -specs=nosys.specs
-LDLIBS += -Wl,--start-group -lc -lgcc -lnosys -Wl,--end-group
-
-# Burn in legacy hell fortran modula pascal yacc idontevenwat
-.SUFFIXES:
-.SUFFIXES: .c .S .h .o .cxx .elf .bin .list .lss
-
-# Bad make, never *ever* try to get a file out of source control by yourself.
-%: %,v
-%: RCS/%,v
-%: RCS/%
-%: s.%
-%: SCCS/s.%
-
-all: $(PROJECT).elf $(PROJECT).bin
-flash: $(PROJECT).flash
-
-# error if not using linker script generator
-ifeq (,$(DEVICE))
-$(LDSCRIPT):
-ifeq (,$(wildcard $(LDSCRIPT)))
-    $(error Unable to find specified linker script: $(LDSCRIPT))
-endif
-else
-# if linker script generator was used, make sure it's cleaned.
-GENERATED_BINS += $(LDSCRIPT)
-endif
-
-print-%: ; @echo $*=$($*)
-
-# Need a special rule to have a bin dir
-$(BUILD_DIR)/%.o: %.c
-	@printf "  CC\t$<\n"
-	@mkdir -p $(dir $@)
-	$(Q)$(CC) $(TGT_CFLAGS) $(CFLAGS) $(TGT_CPPFLAGS) $(CPPFLAGS) -o $@ -c $<
-
-$(BUILD_DIR)/%.o: %.cxx
-	@printf "  CXX\t$<\n"
-	@mkdir -p $(dir $@)
-	$(Q)$(CXX) $(TGT_CXXFLAGS) $(CXXFLAGS) $(TGT_CPPFLAGS) $(CPPFLAGS) -o $@ -c $<
-
-$(BUILD_DIR)/%.o: %.S
-	@printf "  AS\t$<\n"
-	@mkdir -p $(dir $@)
-	$(Q)$(CC) $(TGT_ASFLAGS) $(ASFLAGS) $(TGT_CPPFLAGS) $(CPPFLAGS) -o $@ -c $<
-
-$(PROJECT).elf: $(OBJS) $(LDSCRIPT) $(LIBDEPS)
-	@printf "  LD\t$@\n"
-	$(Q)$(LD) $(TGT_LDFLAGS) $(OBJS) $(LDLIBS) -o $@
-
-%.bin: %.elf
-	@printf "  OBJCOPY\t$@\n"
-	$(Q)$(OBJCOPY) -O binary  $< $@
-
-%.lss: %.elf
-	$(OBJDUMP) -h -S $< > $@
-
-%.list: %.elf
-	$(OBJDUMP) -S $< > $@
-
-%.flash: %.elf
-	@printf "  FLASH\t$<\n"
-ifeq (,$(OOCD_FILE))
-	$(Q)(echo "halt; program $(realpath $(*).elf) verify reset" | nc -4 localhost 4444 2>/dev/null) || \
-		$(OOCD) -f interface/$(OOCD_INTERFACE).cfg \
-		-f target/$(OOCD_TARGET).cfg \
-		-c "program $(realpath $(*).elf) verify reset exit" \
-		$(NULL)
-else
-	$(Q)(echo "halt; program $(realpath $(*).elf) verify reset" | nc -4 localhost 4444 2>/dev/null) || \
-		$(OOCD) -f $(OOCD_FILE) \
-		-c "program $(realpath $(*).elf) verify reset exit" \
-		$(NULL)
-endif
-
-clean:
-	rm -rf $(BUILD_DIR) $(GENERATED_BINS)
-
-.PHONY: all clean flash
--include $(OBJS:.o=.d)
-```
 
 #### 4.10 Creating a main.c file
 
@@ -5865,11 +5686,6 @@ Just like with the part 1 of this exercise, you will need to spawn the two threa
 
 You should now be able to see interleaved executions of both threads due to their varying update rates. Additionally you can see how the consumer thread is able to create back pressure onto the producer thread through the depth configuration value (`4`) used by the `CHANNEL` static.
 
-> Note: It seems impossible to be able to use a global variable between two threads of execution in Rust. More so, if this channel is defined as a non mutable static. This is achived here via a couple of mechanisms; namely: interior mutability and a mutex used within a critical section. This complex type definition allows us to modify a non mutable static value (interior mutability) and do so in a mutually exclusive way, whilst interrupts are temporarily disabled. Combined together this guaranty a race conditions free access to a shared variable.
+> Note: It seems impossible to be able to use a global variable between two threads of execution in Rust. More so, if this channel is defined as a non mutable static. This is achieved here via a couple of mechanisms; namely: interior mutability and a mutex used within a critical section. This complex type definition allows us to modify a non mutable static value (interior mutability) and do so in a mutually exclusive way, whilst interrupts are temporarily disabled. Combined together this guarantee a race condition free access to a shared variable.
 
- 
-
-
-
-
-
+-  Exit the QEMU console with `Ctrl+a` `Ctrl+c`.

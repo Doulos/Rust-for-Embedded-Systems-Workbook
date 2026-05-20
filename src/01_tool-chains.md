@@ -678,6 +678,7 @@ We will need to tell cargo about our new required dependencies. This is done ins
 - Open the file and alter the file such that it looks like this:
 
 ```toml
+[package]
 name = "app"
 version = "0.1.0"
 edition = "2021"
