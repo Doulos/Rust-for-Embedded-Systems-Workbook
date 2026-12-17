@@ -1,0 +1,824 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Project Configuration and Hardware Platforms - Rust for Embedded Systems</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/pagetoc-10674caa.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-4f7a060a.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-6f5f2647.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Rust for Embedded Systems</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <div class="content-wrap">
+                            <h1 id="project-configuration-and-hardware-platforms"><a class="header" href="#project-configuration-and-hardware-platforms">Project Configuration and Hardware Platforms</a></h1>
+<h2 id="part-1-creating-the-base-files-and-folders"><a class="header" href="#part-1-creating-the-base-files-and-folders">Part 1: Creating the base files and folders</a></h2>
+<h3 id="aims"><a class="header" href="#aims">Aims</a></h3>
+<p>In this exercise we will look at creating a typical project with its supporting files. This time however, we are going to adopt a more pragmatic approach, relying on existing embedded crates to facilitate the process.</p>
+<h3 id="background"><a class="header" href="#background">Background</a></h3>
+<p>A typical embedded rust project will have a well defined directory structure and a mandatory set of files.
+Besides the application itself, a number of files will be used to manage packages’ dependencies as well as provide tool configuration.
+The project itself will be a simple piece of code, configuring an internal peripheral called the SysTick timer. Using the polling method, we will create a delay function that we can then use to print semi-hosted messages at a defined time interval.
+For added, fun we will merge an assembly project using a <code>build.rs</code> script and call assembly functions from our main Rust program. Lastly, we will use features to select implementation variations of out application at compile-time.</p>
+<p><em>The Systick Timer Basics</em></p>
+<p>In order to implement an accurate time keeping, the ARM’s Cortex-M SysTick timer can be used. The SysTick timer is a 24-bit hardware counter, and is part of Cortex-M cores. It is documented by the <a href="https://developer.arm.com/documentation/ddi0403/ee/?lang=en">ARMv7M Architecture Reference Manual</a>. Looking at the documentation, it can be seen that SysTick has four registers:</p>
+<ul>
+<li>SYST_CSR - used to enable/disable systick</li>
+<li>SYST_RVR - an initial counter value</li>
+<li>SYST_CVR - a current counter value, decremented on each clock cycle</li>
+<li>SYST_CALIB - calibration register (RO) indicating how may ticks are needed to reach 10 ms</li>
+</ul>
+<h3 id="actions"><a class="header" href="#actions">Actions</a></h3>
+<h4 id="11-base-projects-creation"><a class="header" href="#11-base-projects-creation">1.1 Base project’s creation</a></h4>
+<ul>
+<li>
+<p>Navigate to the <code>Project-configuration</code> directory</p>
+</li>
+<li>
+<p>Create a bare bones’ project with the command:</p>
+</li>
+</ul>
+<pre><code class="language-console">cargo new systick_polling
+</code></pre>
+<p>You should now have the following directory structure on you disk:</p>
+<pre><code class="language-console">   ┌─ main.rs
+┌─ src
+├─ Cargo.toml
+systick_polling
+</code></pre>
+<h4 id="12-adding-dependencies-to-cargotoml"><a class="header" href="#12-adding-dependencies-to-cargotoml">1.2 Adding dependencies to <code>Cargo.toml</code></a></h4>
+<ul>
+<li>Inside the <code>[dependencies]</code> section add the general hardware support libraries:</li>
+</ul>
+<pre><code>cortex-m = "0.7.2"
+cortex-m-rt  = "0.6.13"
+</code></pre>
+<ul>
+<li>Next we will add a Hardware Abstraction Layer supporting the targeted MCU; In this case the nrf51</li>
+</ul>
+<pre><code>nrf51-hal = {version = "0.18.0", features = ["rt"]}
+</code></pre>
+<p><strong>Note</strong>: The feature field of the <code>nrf51-hal</code> crate is set to “rt”. This done to insure that the necessary runtime setup code related to this MCU is included. In particular the vector table’s entries.</p>
+<ul>
+<li>As a last dependencies, you will need to add crates used to provide semi-hosting capabilities for printing user messages onto a console window and panic handling with the following entries:</li>
+</ul>
+<pre><code>cortex-m-semihosting = "0.5.0"
+panic-semihosting = "0.6.0"
+</code></pre>
+<h4 id="13-completing-the-configtoml-file"><a class="header" href="#13-completing-the-configtoml-file">1.3 Completing the <code>config.toml</code> file</a></h4>
+<p>The <code>config.toml</code> file will contain information related to compilation in an embedded environment, such as target device, compiler and linker command line arguments.</p>
+<ul>
+<li>At the root of your project, create a directory called <code>.cargo</code></li>
+</ul>
+<p><code>mkdir .cargo</code></p>
+<ul>
+<li>Create a inside the <code>.cargo</code> directory, create a <code>config.toml</code> file</li>
+</ul>
+<p><code>touch .cargo/config.toml</code></p>
+<p>We will now edit the <code>config.toml</code> file to provide compiler and linker additional information such as the targeted processor architecture, optimisation levels and linker script location.</p>
+<ul>
+<li>Provide the <code>build</code> section to inform the compiler of the targeted CPU architecture as well as the architecture binary interface used. Add the following code at the top of the <code>config.toml</code> file</li>
+</ul>
+<pre><code class="language-toml">[build]
+target = "thumbv6m-none-eabi"
+</code></pre>
+<ul>
+<li>Provide the specific linker argument when compiling for the <code>thumbv6m</code> architecture</li>
+</ul>
+<pre><code class="language-toml">[target.thumbv6m-none-eabi]
+rustflags = [ "-C", "link-arg=-Tlink.x", ]
+</code></pre>
+<ul>
+<li>Provide the compilation option to be used when compiling for release</li>
+</ul>
+<pre><code class="language-toml">[profile.release]
+opt-level = "z"  # Optimize for size
+lto = true
+</code></pre>
+<p>Many more options can be specified in this configuration file. For now, however this will be sufficient to compile and link our embedded application.</p>
+<h4 id="14-creating-a-mini-linker-script"><a class="header" href="#14-creating-a-mini-linker-script">1.4 Creating a mini linker script</a></h4>
+<p>For this exercise we will be using the Nordic nRF51822 MCU. The documentation for this micro-controller can be found here:
+<a href="https://docs.nordicsemi.com/bundle/nRF51-Series/resource/nRF51822_PS_v3.4.pdf">Technical reference manual</a>.</p>
+<p>According to the documentation, we can see the memory map configuration indicating that the code section (inside FLASH) is placed at address 0x0. Similarly, the RAM section is placed at 0x20000000.
+Furthermore, this chip has 16K of RAM and 128K of FLASH. From this information we can create a very simple linker script skeleton.</p>
+<ul>
+<li>At the root of your project, Create a file called <code>memory.x</code></li>
+</ul>
+<pre><code class="language-console">touch memory.x
+</code></pre>
+<ul>
+<li>Add the following memory description to the <code>memory.x</code> file</li>
+</ul>
+<pre><code class="language-C">MEMORY
+{
+FLASH : ORIGIN = 0x00000000, LENGTH = 128K
+RAM : ORIGIN = 0x20000000, LENGTH = 16K
+}
+</code></pre>
+<h4 id="15-completing-the-declarations-of-the-mainrs-file"><a class="header" href="#15-completing-the-declarations-of-the-mainrs-file">1.5 Completing the declarations of the <code>main.rs</code> file</a></h4>
+<ul>
+<li>Open the <code>main.rs</code> file and replace its existing content with:</li>
+</ul>
+<pre class="playground"><code class="language-rust">fn main() -&gt; ! {
+  loop {}
+}</code></pre>
+<p>We will now need to provide the crate wide attributes for this application. In our case the <code>#![no_std]</code> attribute, indicating that we do not rely on the Rust standard library. Additionally, the <code>#![no_main]</code> crate wide attribute, indicating to cargo that there isn’t a standard <code>main()</code> function like the one we use in a standard (non bare-metal) applications.</p>
+<p>At the top of the <code>main.rs</code> file, add the lines:</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span>#![no_std]
+#![no_main]
+<span class="boring">fn main() {
+</span><span class="boring">}</span></code></pre>
+<p>The next step in the creation of our application is the declarations of items we intend to use in this code.</p>
+<ul>
+<li>Declare the use of semi-hosting functionalities to help us print debug messages as well as optionally, cleanly terminate the execution of processor emulator.</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use cortex_m_semihosting::hprintln;
+use cortex_m_semihosting::debug::{self, EXIT_SUCCESS, EXIT_FAILURE};
+use panic_semihosting as _;
+<span class="boring">}</span></code></pre>
+<p><strong>Note</strong>: For this exercise we have decided to use a <code>panic!()</code> implementation the relies on semi-hosting. As a result when a panic occurs, a message will be displayed on the debugging console.</p>
+<ul>
+<li>We have seen in earlier exercises that an embedded Rust application does not have a regular <code>main()</code> function. The <code>main()</code> function isn’t a function like all others. When the linker sees a <code>main()</code> function it the code, it creates additional code inside the image to provide a runtime environment. Unfortunately, this runtime environment assumes the existence of an underlying operating system. This of course will not be suitable for a bare-metal application. This part of the reason why we have used the <code>#![no_main]</code> crate attribute. Nevertheless, our application like any application requires an entry point. To create one, we will use an attribute macro provided by the <code>corte-m-rt</code> crate called: <code>#[entry]</code>. To this effect we first of all have to declare our intention to use it with the statement:</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use cortex_m_rt::entry;
+<span class="boring">}</span></code></pre>
+<ul>
+<li>In this exercise we intend to create a delay. We will do this in two different ways. One of which relies on the existence of a core peripheral called the SysTick timer. A 24 bit timer with a section of two clock sources. We will need to declare our intention to use it with the statement:</li>
+</ul>
+<p><strong>Note</strong>: An exhaustive list of available peripherals inside a cortex-m crate is available here: <a href="https://docs.rs/cortex-m/latest/cortex_m/peripheral/struct.Peripherals.html">cortex-m crate’s peripherals</a>.</p>
+<pre><code>use cortex_m::{
+    peripheral::{syst::SystClkSource, SYST},
+};
+</code></pre>
+<ul>
+<li>The last step in our use clause declarations is to declare the use of the MCU hardware abstraction level with a minimal set of useful items (the prelude):</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use nrf51_hal::{
+    prelude::*,
+};
+<span class="boring">}</span></code></pre>
+<h4 id="16-abstracting-the-system-timer"><a class="header" href="#16-abstracting-the-system-timer">1.6 Abstracting the system timer</a></h4>
+<p>The application, in this exercise, will make use of a core peripheral. However, we will not use <strong>unsafe</strong> register-level code but instead we will use an API provided by the <code>cortex-m</code> crate.
+We will focus on the <code>SYST</code> peripheral described here: <a href="https://docs.rs/cortex-m/latest/cortex_m/peripheral/struct.SYST.html">Systick timer</a>.
+Although we want to use the system timer, we will also want to specialise its use by turning it into a simple milliseconds delay generator. To do so, we are going to create a Rust struct containing the timer and we will then provide an access function that will create a delay.</p>
+<ul>
+<li>Create a Rust <code>struct</code> called <code>TickCounter</code> with a single field called <code>syst</code> of type SYST (the previously imported systick type)</li>
+<li>Create an <code>impl</code> block for the structure: <code>TickCounter</code></li>
+<li>Inside the <code>impl</code> block create and <code>new()</code> associated function, taking two arguments:</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>mut syst: SYST
+clocks: &amp;SystClkSource
+<span class="boring">}</span></code></pre>
+<p>These two arguments are used to initialise the systick timer instance as we capture the timer for the core peripherals and provide a configuration value for its selected clock source.
+In this example we decide to choose the core clock as the clock source instead of an external clock source (maybe not present in the MCU).</p>
+<ul>
+<li>Create a public <code>new()</code> associated function. This function, as expected, returns a value of type: <code>TickCounter</code></li>
+<li>Inside the <code>new()</code> function, set the clock source for the <code>syst</code> systick timer mutable argument. To perform this step, pass: the <code>*clocks</code> value via the <code>set_clock_source()</code> method. For more info see: <a href="https://docs.rs/cortex-m/latest/cortex_m/peripheral/struct.SYST.html#method.set_clock_source">Systick timer documentation</a>.</li>
+<li>Return from the <code>new()</code> associated function, an instance of the <code>TickCounter</code> class containing the newly configured <code>syst</code> object.</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>TickCounter { syst }
+<span class="boring">}</span></code></pre>
+<p>You have now created a constructor for the timer that simply provides the clock configuration. We will now want to create an access function used to create a programmable delay.</p>
+<ul>
+<li>Create a public method for the <code>TickCounter</code> class, called <code>delay_ms</code> with the following arguments:</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>&amp;mut self
+time_ms: u32
+<span class="boring">}</span></code></pre>
+<p>The <code>time_ms</code> represents the number of milliseconds we want this delay function to take.</p>
+<p>With the help of the crate’s documentation, the implementation of the function itself is fairly trivial the steps are as follows:</p>
+<ol>
+<li>Set the <strong>reload</strong> value of the timer (<code>self.syst</code>) to: <code>time_ms*(16000000/1000) -1</code> . This assumes a core clock of 16 MHz according to the nrf51 documentation.</li>
+<li><strong>Clear</strong> the current value of the timer (<code>self.syst</code>)</li>
+<li><strong>Enable</strong> the counter (<code>self.syst</code>)</li>
+<li>Iterate in a loop until you detect that the value of the timer (<code>self.syst</code>) has <strong>wrapped</strong>. Here, you may want to print a message onto the console window at each iteration, to keep you informed such as:</li>
+</ol>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>hprintln!("Waiting for time")
+<span class="boring">}</span></code></pre>
+<ol start="5">
+<li><strong>Disable</strong> the timer (<code>self.sys</code>)</li>
+<li>Return</li>
+</ol>
+<p>This concludes the creation of the <code>TickCounter</code> <code>impl</code> block.</p>
+<h4 id="17-providing-the-main-function"><a class="header" href="#17-providing-the-main-function">1.7 Providing the <code>main()</code> function</a></h4>
+<p>Now that we have an specialised version of the SysTick timer, creating our application will be child’s play.
+We will have to capture the core peripherals, create a Systick timer instance and simply use its <code>delay_ms()</code> method.</p>
+<ul>
+<li>Inside the <code>main.rs</code> function, capture the core peripherals with the following statement:</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>  let core_periphs = cortex_m::Peripherals::take().unwrap();
+<span class="boring">}</span></code></pre>
+<p><strong>Note</strong>: We use the <code>take()</code> method to take sole ownership of the core using a <strong>singleton design pattern</strong> favoured in embedded Rust.</p>
+<ul>
+<li>You now need to create an mutable instance called: <code>systick</code> of the previously created <code>TickCounter</code> structure type. This is done using the <code>new()</code> associated function with the following argument:</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>core_periphs.SYST
+&amp;syst::SystClkSource::Core
+<span class="boring">}</span></code></pre>
+<p>And “voila!” the timer is created and ready to be used. What we now need, is to call the <code>delay_ms()</code> method from the <code>systick</code> object.</p>
+<ul>
+<li>Call <code>delay_ms()</code> of the <code>systick</code> object with the argument value set to 1000 (for one second).</li>
+<li>Add a semi-hosted message using <code>hprintln!()</code> to indicate that the waiting time is over.</li>
+<li>Exit the main program’s execution with the following code:</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>debug::exit(EXIT_SUCCESS);
+
+loop {}
+<span class="boring">}</span></code></pre>
+<h4 id="18-running-the-application"><a class="header" href="#18-running-the-application">1.8 Running the application</a></h4>
+<p>Now that the project is complete, we can compile and execute the application.</p>
+<ul>
+<li>Compile the project with:</li>
+</ul>
+<pre><code class="language-console">cargo build
+</code></pre>
+<ul>
+<li>Execute the program on an nrf51 processor with the following command:</li>
+</ul>
+<pre><code class="language-console">qemu-system-arm \
+   -cpu cortex-m0 \
+   -machine microbit \
+   -nographic \
+   -kernel target/thumbv6m-none-eabi/debug/systick_polling \
+   -semihosting-config enable=on,target=native
+</code></pre>
+<p>You should now be able to see the printed messages on the console window as well as notice a delay between those messages.</p>
+<h2 id="part-2-creating-a-buildrs-script"><a class="header" href="#part-2-creating-a-buildrs-script">Part 2: Creating a build.rs script</a></h2>
+<h3 id="aims-1"><a class="header" href="#aims-1">Aims</a></h3>
+<p>We now want to bring some flexibility to out program by improving the compilation process with the use of a dedicated compilation script called: <code>build.rs</code>.</p>
+<h3 id="background-1"><a class="header" href="#background-1">Background</a></h3>
+<p>As mentioned earlier, some cortex-m processors are implemented without a systick timer. We can provide a crude alternative by implementing a delay function in assembly code that will rely on the known execution time of a given assembly instruction to create the desired delay.
+To make the process more seamless, we will also provide a build script in charge of building the assembly file ahead of the Rust compilation stage.</p>
+<h3 id="actions-1"><a class="header" href="#actions-1">Actions</a></h3>
+<h4 id="21-creating-the-assembly-file"><a class="header" href="#21-creating-the-assembly-file">2.1 Creating the assembly file</a></h4>
+<p>Although, knowing assembly is certainly a valuable skill for embedded software development, in this example, we will not ask you to create an assembly function yourself. Instead we will provide you with a simple assembly file for you to use.</p>
+<ul>
+<li>In the root of your project (where <code>Cargo.toml</code> is located), create a new assembly file called <code>delay_cycles.S</code></li>
+</ul>
+<pre><code class="language-console">touch delay_cycles.S
+</code></pre>
+<ul>
+<li>Edit this file and add the following code:</li>
+</ul>
+<pre><code class="language-asm">.section .text
+.global delay_cycles
+
+delay_cycles:
+1:  // Inner loop
+    sub r0, r0, #1     // Subtract 1 from r0
+    bne 1b              // If r0 is not zero, branch to inner loop start
+    bx lr               // Return from function
+</code></pre>
+<p>This simple assembly code takes the value of the input argument (stored in r0 according to the Arm AAPCS) and decrements it until we have reached the value 0.
+This function has 3 single cycle instructions (approx). Given that the MCU has a 72MHz core clock, one clock period would correspond to 13.89ns therefore 3 instructions will take 41.67ns to execute.
+From this information you can easily determine how many iterations are needed to reach a desired delay.</p>
+<h4 id="22-creating-a-build-script"><a class="header" href="#22-creating-a-build-script">2.2 Creating a build script</a></h4>
+<p>We now want to be able to assemble the assembly file ahead of the compilation and linkage whenever we execute the command <code>cargo build</code>.
+This can be easily achieved by providing a <code>build.rs</code> script in the root of your project.
+The <code>build.rs</code> file is a rust program that will execute some commands such as invoking the assembler tool.</p>
+<ul>
+<li>At the root of your project, create a file called <code>build.rs</code></li>
+</ul>
+<pre><code class="language-console">touch build.rs
+</code></pre>
+<ul>
+<li>Add the use declarations at the top of the file:</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use std::env;
+use std::path::PathBuf;
+use std::process::Command;
+<span class="boring">}</span></code></pre>
+<p>These declaration will allow us to manipulate the environment and the file system directly from the Rust program.</p>
+<ul>
+<li>Add the <code>main()</code> function:</li>
+</ul>
+<pre class="playground"><code class="language-rust">fn main() {
+    // Get the directory where Cargo should place output artifacts
+    let out_dir = env::var("OUT_DIR").unwrap();
+    let out_path = PathBuf::from(out_dir);
+
+    // Path to the delay_cycles.o file
+    let delay_cycles_file = out_path.join("delay_cycles.o");
+
+    // Assemble the ARM assembly file into an object file
+    Command::new("arm-none-eabi-as")
+        .args(["-mcpu=cortex-m0", "-o", delay_cycles_file.to_str().unwrap() , "delay_cycles.S"])
+        .status()
+        .expect("Failed to assemble ARM assembly file");
+
+    // Tell Cargo to rerun the build script if `delay.s` changes
+    println!("cargo:rerun-if-changed=delay_cycles.S");
+
+    // Link the object file
+    println!("cargo:rustc-link-arg={}", delay_cycles_file.to_str().unwrap());
+}</code></pre>
+<p>Here is a brief description of the various code sections of this <code>main()</code> function:</p>
+<ol>
+<li>
+<p><em>Retrieve Output Directory:</em></p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>let out_dir = env::var("OUT_DIR").unwrap();
+let out_path = PathBuf::from(out_dir);
+<span class="boring">}</span></code></pre>
+<ul>
+<li>Retrieves the directory path where Cargo should place output artifacts using the <code>OUT_DIR</code> environment variable and converts it to a <code>PathBuf</code>.</li>
+</ul>
+</li>
+<li>
+<p><em>Define Object File Path:</em></p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>let delay_cycles_file = out_path.join("delay_cycles.o");
+<span class="boring">}</span></code></pre>
+<ul>
+<li>Constructs the full path for the <code>delay_cycles.o</code> file by joining the output directory path with the filename.</li>
+</ul>
+</li>
+<li>
+<p><em>Assemble ARM Assembly File:</em></p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>Command::new("arm-none-eabi-as")
+    .args(["-mcpu=cortex-m0", "-o", delay_cycles_file.to_str().unwrap(), "delay_cycles.S"])
+    .status()
+    .expect("Failed to assemble ARM assembly file");
+<span class="boring">}</span></code></pre>
+<ul>
+<li>Executes the <code>arm-none-eabi-as</code> command to assemble the <code>delay_cycles.S</code> ARM assembly file into an object file (<code>delay_cycles.o</code>).</li>
+<li>Specifies the target CPU (<code>cortex-m0</code>) and output file path.</li>
+<li>Checks for successful execution and reports an error if the command fails.</li>
+</ul>
+</li>
+<li>
+<p><em>Specify Build Script Re-run Condition:</em></p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>println!("cargo:rerun-if-changed=delay_cycles.S");
+<span class="boring">}</span></code></pre>
+<ul>
+<li>Informs Cargo to rerun the build script if the <code>delay_cycles.S</code> file changes. This ensures that the object file is rebuilt whenever the source assembly file is modified.</li>
+</ul>
+</li>
+<li>
+<p><em>Link Object File:</em></p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>println!("cargo:rustc-link-arg={}", delay_cycles_file.to_str().unwrap());
+<span class="boring">}</span></code></pre>
+<ul>
+<li>Instructs Cargo to pass the path of the generated object file (<code>delay_cycles.o</code>) to the Rust compiler for linking.</li>
+</ul>
+</li>
+</ol>
+<h4 id="23-replacing-the-systick-delay-with-the-assembly-version"><a class="header" href="#23-replacing-the-systick-delay-with-the-assembly-version">2.3 Replacing the systick delay with the assembly version</a></h4>
+<p>This next step will consist in commenting out (<strong>not removing</strong>) the statements used to create the systick based delay and replacing them with an instructions’ cycles based one.</p>
+<ul>
+<li>Inside the <code>main()</code> function, comment out the line:</li>
+</ul>
+<pre><code>systick.delay_ms(1000);
+</code></pre>
+<ul>
+<li>Inside the <code>main()</code> function, bellow the commented <code>systick.delay_ms(1000);</code> statement, add these replacements:</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>hprintln!("Waiting for cycles");
+
+unsafe {
+    delay_cycles(24000000); // Delay for 1 second
+}
+<span class="boring">}</span></code></pre>
+<ul>
+<li>At the top of the file, bellow the <code>no_std</code> and <code>no_main</code> crate attributes declarations, add the following extern declaration:</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>unsafe extern "C" {
+    fn delay_cycles(ms: u32);
+}
+<span class="boring">}</span></code></pre>
+<p><strong>Note</strong>: This <code>extern</code> declaration tells the compiler that a <code>delay_cycles()</code> exists and it will be provided later by the linker. Additionally the compiler is told that it should use the C application binary interface for this function.</p>
+<p>We are now ready to try this new implementation that this time relies on counting instructions to create a delay.</p>
+<ul>
+<li>
+<p>Ensure that you are currently in the <strong>root</strong> of your project (where <code>Cargo.toml</code> is located)</p>
+</li>
+<li>
+<p>Compile the code with:</p>
+</li>
+</ul>
+<pre><code class="language-console">cargo build
+</code></pre>
+<ul>
+<li>Assuming you did not encounter errors (you can ignore the systick related warnings), you can now execute the code with the command:</li>
+</ul>
+<pre><code class="language-console">qemu-system-arm \
+   -cpu cortex-m0 \
+   -machine microbit \
+   -nographic \
+   -kernel target/thumbv6m-none-eabi/debug/systick_polling \
+   -semihosting-config enable=on,target=native
+</code></pre>
+<p>This should print on the console window a waiting message followed by a “done” message.</p>
+<p><strong>Note</strong>: You might notice that the delay between the two messages isn’t exactly one second. This is entirely expectable since emulators are generally functionally accurate but not timing accurate. In other words, on a powerful computer the emulated assembly code will execute quicker than on the real hardware.</p>
+<h2 id="part-3-using-features-for-conditional-compilation"><a class="header" href="#part-3-using-features-for-conditional-compilation">Part 3: Using features for conditional compilation</a></h2>
+<h3 id="aims-2"><a class="header" href="#aims-2">Aims</a></h3>
+<p>We will now demonstrate the use of conditional compilation in Rust.</p>
+<h3 id="background-2"><a class="header" href="#background-2">Background</a></h3>
+<p>Some Cortex-M processors variations do not implement the SysTick timer. Consequently, since we now have two distinct solutions for implementing a delay. It would be interesting to create features, allowing us to select one implementation or another at compile time.
+This can be achieved with a combination of the Rust features and the <code>cfg</code> macro.</p>
+<h3 id="actions-2"><a class="header" href="#actions-2">Actions</a></h3>
+<h4 id="31-modifying-the-cargotoml-file"><a class="header" href="#31-modifying-the-cargotoml-file">3.1 Modifying the <code>Cargo.toml</code> file</a></h4>
+<ul>
+<li>Add a <code>[features]</code> section to the <code>Cargo.toml</code> file</li>
+<li>Add an individual feature to the feature section as follows:</li>
+</ul>
+<pre><code class="language-toml">[features]
+systick = []
+</code></pre>
+<h4 id="32-adding-the-conditional-compilation-attributes"><a class="header" href="#32-adding-the-conditional-compilation-attributes">3.2 Adding the conditional compilation attributes</a></h4>
+<ul>
+<li>Remove the comments added in the previous steps to recover the systick timer delay abilities and add a configuration attribute to make the compilation of such statement conditional to the selection of the <code>systick</code> feature</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>#[cfg(feature = "systick")]
+systick.delay_ms(1000);
+<span class="boring">}</span></code></pre>
+<ul>
+<li>Add the configuration attribute to the unsafe block of code such that it will only get compiled when the <code>systick</code> feature <strong>isn’t</strong> selected</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>#[cfg(not(feature = "systick"))]
+unsafe {
+    hprintln!("Waiting for cycles");
+    delay_cycles(24000000); // Delay for 1 second
+}
+<span class="boring">}</span></code></pre>
+<p>We now have two blocks of code that are mutually exclusive. Ideally we could have restructured the code such that any code (including definition) related to the systick timer, was defined as conditional. However pragmatically, it isn’t necessary since this dead code will end up optimised out by the compiler in release mode.</p>
+<h4 id="32-testing-conditional-compilation"><a class="header" href="#32-testing-conditional-compilation">3.2 Testing conditional compilation</a></h4>
+<p>We can now perform two separate compilation and execution runs to prove ourselves that the right code gets compiled inside our image file.</p>
+<ul>
+<li>Compile the code with the command:</li>
+</ul>
+<pre><code class="language-console">cargo build
+</code></pre>
+<ul>
+<li>Run the code with:</li>
+</ul>
+<pre><code>qemu-system-arm \
+     -cpu cortex-m0 \
+     -machine microbit \
+     -nographic \
+     -kernel target/thumbv6m-none-eabi/debug/project_management \
+     -semihosting-config enable=on,target=native
+</code></pre>
+<p>You should see that the application relies on the cycle counting method.</p>
+<ul>
+<li>Compile the code with the command:</li>
+</ul>
+<pre><code class="language-console">cargo build --features systick
+</code></pre>
+<ul>
+<li>Run the code with:</li>
+</ul>
+<pre><code>qemu-system-arm \
+     -cpu cortex-m0 \
+     -machine microbit \
+     -nographic \
+     -kernel target/thumbv6m-none-eabi/debug/project_management \
+     -semihosting-config enable=on,target=native
+</code></pre>
+<p>​	You should now see that the application relies on the systick timing method. This concludes the main part of this exercise on project managements.</p>
+<h4 id="if-you-have-time-adding-your-own-panic-handler"><a class="header" href="#if-you-have-time-adding-your-own-panic-handler">If you have time: Adding your own panic handler</a></h4>
+<p>In earlier steps of this exercise, we defined inside the <code>Cargo.toml</code> file the following dependency:</p>
+<pre><code class="language-toml">panic-semihosting = "0.6.0"
+</code></pre>
+<p>This indicated that we wanted to be able to print semi-hosted messages in case of a fault. Incidently, inside the <code>main.rs</code> file we proceeded by indicating that we did not want to provide our own version of the <code>panic()</code> function and instead use the default one provided by the <code>panic-semihosting</code> crate.
+This was accomplished by the statement:</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use panic_semihosting as _;
+<span class="boring">}</span></code></pre>
+<p>We will now create our own reporting function invoked when the program panics at run-time.</p>
+<ul>
+<li>Comment out the following statement:</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use panic_semihosting as _;
+<span class="boring">}</span></code></pre>
+<ul>
+<li>Remove the following statement from the <code>main()</code> function:</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>debug::exit(EXIT_SUCCESS);
+<span class="boring">}</span></code></pre>
+<ul>
+<li>Add the following code after the <code>main()</code> function</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>// Optional: Custom panic handler if more control is needed
+#[panic_handler]
+fn panic(info: &amp;core::panic::PanicInfo) -&gt; ! {
+    hprintln!("Custom Panic: {:?}", info);
+    debug::exit(EXIT_SUCCESS);
+    loop {}
+}
+<span class="boring">}</span></code></pre>
+<ul>
+<li>Next we will cause a <code>panic!</code> by adding this code before the infinite loop of the <code>main()</code> function:</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>panic!("All your bases are ours!");
+<span class="boring">}</span></code></pre>
+<p>You can now recompile and re-run the application. This time however, once the “done” message has been displayed, a panic is explicitly generated and a custom message will be displayed before the application terminates.</p>
+<h4 id="if-you-have-time-crating-a-custom-runner"><a class="header" href="#if-you-have-time-crating-a-custom-runner">If you have time: Crating a custom runner</a></h4>
+<p>Up until now we have used explicit commands to execute a compilation and the execution of the code. Although these repetitions have a pedagogical dimension to them, these operations can seem repetitive over time.
+For this reason, we can decide to simplify the process by creating a runner command. This way by executing <code>cargo run</code> the project will be compiled and executed in sequence.</p>
+<ul>
+<li>Modify the [target.thumbv6-none-eabi] section of the <code>.cargo/config.toml</code> file to be as such:</li>
+</ul>
+<pre><code class="language-toml">[target.thumbv6m-none-eabi]
+rustflags = [ "-C", "link-arg=-Tlink.x", ]
+runner = 'qemu-system-arm -cpu cortex-m0 -machine microbit -nographic -semihosting-config enable=on,target=native -kernel'
+</code></pre>
+<ul>
+<li>You can now test this new functionality with:</li>
+</ul>
+<pre><code class="language-console">cargo clean
+cargo run --features systick
+</code></pre>
+<p>This should now conveniently compile and execute out program in a single command. The same method could be used to compile and flash the program onto the target board using the relevant flashing utility.</p>
+
+                        </div>
+                        <div class="sidetoc">
+                            <nav class="pagetoc"></nav>
+                        </div>
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="01_tool-chains.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="03_embedded-software-development.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="01_tool-chains.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="03_embedded-software-development.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+        <!-- Livereload script (if served using the cli tool) -->
+        <script>
+            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
+            const socket = new WebSocket(wsAddress);
+            socket.onmessage = function (event) {
+                if (event.data === "reload") {
+                    socket.close();
+                    location.reload();
+                }
+            };
+
+            window.onbeforeunload = function() {
+                socket.close();
+            }
+        </script>
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/pagetoc-336e7394.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

@@ -1,0 +1,925 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Tool Chains - Rust for Embedded Systems</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/pagetoc-10674caa.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-4f7a060a.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-6f5f2647.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Rust for Embedded Systems</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <div class="content-wrap">
+                            <h1 id="tool-chains"><a class="header" href="#tool-chains">Tool Chains</a></h1>
+<h2 id="part-1-embedded-development-environment-setup"><a class="header" href="#part-1-embedded-development-environment-setup">Part 1: Embedded development environment setup</a></h2>
+<h3 id="aims"><a class="header" href="#aims">Aims</a></h3>
+<p>Our overall goal is to create a free-standing Rust application. However, before we can get started with this task, we will need to set-up the Rust development environment for embedded targets.</p>
+<h3 id="background"><a class="header" href="#background">Background</a></h3>
+<p>A typical Rust installation is assuming that you are going to develop and execute code on a “big” processor, the likes of x86 or Aarch64. Additionally it is generally assumed that this application will be executing atop of a fully fledged operating system such as Linux, Microsoft-Windows, Apple-OSX and others.
+As it happens, a free-standing application, as the name indicates, is free standing! In other words no OS are required to execute it. Additionally, free-standing applications generally run on micro-controllers or real-time processors instead of applications’ processors.
+For these reasons we will need to set-up our Rust development environment accordingly.</p>
+<h3 id="actions"><a class="header" href="#actions">Actions</a></h3>
+<h4 id="11-installation"><a class="header" href="#11-installation">1.1 Installation</a></h4>
+<p>For practical reasons, we will assume you are already familiar with the generic Rust tool-chain install procedure and that you already have the basic x86 (or similar) Rust environment available on your computer. To check if this is indeed the case, you can issue the command:</p>
+<pre><code class="language-console">rustup show
+</code></pre>
+<p>This command will list the default host architecture as well as the currently installed tool-chains.</p>
+<p>If the command isn’t successful, you will have to install <code>rustup</code> on your computer by following the instructions found here:</p>
+<p><code>https://rust-lang.org/tools/install</code></p>
+<ul>
+<li>Assuming you have rustup installed we will now insure that the tool-chain is up to date by issuing the command:</li>
+</ul>
+<pre><code class="language-console">rustup update
+</code></pre>
+<p>Next we will want to install the binary utilities required for various images and objects manipulation operations. In particular we will want to use the nm, size, objdump, readobj, objcopy.</p>
+<ul>
+<li>Strictly speaking, these listed utilities exist in the gnu world. For instance the disassembly utility <code>arm-none-eabi-objdump</code> can be used instead of the alternative <code>cargo objdump</code>. Nevertheless, for practical reasons, we will use those that are packaged with cargo. To install those, we will issue the following commands:</li>
+</ul>
+<pre><code class="language-console">cargo install cargo-binutils
+rustup component add llvm-tools
+</code></pre>
+<ul>
+<li>Next, you will need to install the ubiquitous embedded software development utilities:</li>
+</ul>
+<pre><code class="language-console">sudo apt-get install binutils-arm-none-eabi gcc-arm-none-eabi
+</code></pre>
+<ul>
+<li>For good measure we will also install an alternative command to <code>readelf</code> called elf-info.</li>
+</ul>
+<pre><code class="language-console">cargo install elf-info
+</code></pre>
+<h4 id="12-environment-configuration"><a class="header" href="#12-environment-configuration">1.2 Environment configuration</a></h4>
+<p>The Rust compiler needs to be configured for recompilation. Thankfully, with the Rust tool chain, it is simply a matter of adding target processors’ architectures.</p>
+<ul>
+<li>We can visualise the list of target that can currently be supported by the Rust compiler with the command:</li>
+</ul>
+<pre><code class="language-console">rustc --print target-list | column
+</code></pre>
+<p>For following exercises, we will add both the Arm v6m and v7em. The v6m architecture is used by both Cortex-M0 and Cortex-M0+ based MCUs.</p>
+<ul>
+<li>For the v7em architecture we will want to add the support for hardware accelerated floating point operations. This specific architecture is used for Cortex-M4 and Cortex-M7 based micro-controllers.</li>
+</ul>
+<pre><code class="language-console">rustup target add thumbv6m-none-eabi thumbv7em-none-eabihf thumbv7m-none-eabi
+</code></pre>
+<p>This target triple notation indicates that:</p>
+<ol>
+<li>We want to used the Thumb2 instruction set (only one available inside a Cortex-M)</li>
+<li>We do not intend to rely on any operating system (bare-metal)</li>
+<li>We want to use the embedded binary interface definition with added support of hardware based floating point units</li>
+</ol>
+<h2 id="part-2-developing-a-free-standing-rust-application"><a class="header" href="#part-2-developing-a-free-standing-rust-application">Part 2: Developing a free standing Rust application</a></h2>
+<h3 id="aims-1"><a class="header" href="#aims-1">Aims</a></h3>
+<p>We want to de-couple from the operating system. Consequently, we will need to disable the automatic inclusion of the standard library through the <code>no_std</code> attribute. We will also have to specify our application’s entry point and finally provide a panic mechanism.</p>
+<h3 id="background-1"><a class="header" href="#background-1">Background</a></h3>
+<p>A bare-metal application does not depend on any operating system features. This means that we can’t use threads, files, heap memory, the network, random numbers, standard output, or any other features requiring OS abstractions or specific hardware.
+However, by default, all Rust crates link the standard library, which depends on the operating system. As a consequence, we are going to purposely disable these features such that our application will become free-standing.
+The steps demonstrated here, are generally not required when using special purpose bare-metal runtime crates such as <code>cortex-m-rt</code> crate or <code>riscv-rt</code> or <code>esp-riscv-rt</code> and many others. Nevertheless, this is fundamental knowledge for low level Rust code development.</p>
+<h3 id="actions-1"><a class="header" href="#actions-1">Actions</a></h3>
+<h4 id="21-creating-a-new-rust-project"><a class="header" href="#21-creating-a-new-rust-project">2.1 Creating a new Rust project</a></h4>
+<ul>
+<li>
+<p>Navigate to the <code>01_Tool-chains</code> directory</p>
+</li>
+<li>
+<p>Using the command line, create a new Rust project named <code>app</code>. Ensure it’s an executable binary using the –bin flag.</p>
+</li>
+</ul>
+<pre><code class="language-console">cargo new --bin app
+</code></pre>
+<p>After running the cargo command, cargo creates the following structure:</p>
+<pre><code class="language-console">app
+├── Cargo.toml
+└── src
+    └── main.rs
+</code></pre>
+<p>A bin crate was created by default (i.e. not a library crate). At this point we could execute a <code>cargo build</code> or <code>cargo run</code> however, everything is being compiled to run on your computer as opposed to your target MCU.</p>
+<p>The <code>Cargo.toml</code> contains the crate configuration, for example the crate name, the author, the semantic version number, and dependencies. The <code>src/main.rs</code> file contains the root module of our crate and our main function.</p>
+<h4 id="22-the-no_std-attribute"><a class="header" href="#22-the-no_std-attribute">2.2 The <code>no_std</code> attribute</a></h4>
+<p>As mentioned earlier, currently the crate implicitly links the standard library. We will need to prevent this from taking place by adding the <code>no_std</code> attribute.</p>
+<p>The <code>#![no_std]</code> is a crate level attribute that indicates that the crate will link to the core crate instead of the std crate. The core crate is a subset of the std crate that makes zero assumptions about the system the program will run on. As such, it provides APIs for language primitives like floats, strings and slices, as well as APIs that expose processor features like atomic operations and SIMD instructions. However it lacks APIs for anything that involves heap memory allocations and I/O.</p>
+<ul>
+<li>Add the <code>#![no_std]</code> to the existing code inside the <code>main.rs</code> file. Your main file should now look like this:</li>
+</ul>
+<pre class="playground"><code class="language-rust">#![no_std]
+
+fn main() {
+    println!("Hello, world!");
+}</code></pre>
+<ul>
+<li>Build the application with the command:</li>
+</ul>
+<pre><code class="language-console">cargo build --target thumbv6m-none-eabi
+</code></pre>
+<p>You should get an compilation error related to the use of the <code>println!()</code> macro. The reason for this error is that the <code>println!()</code> macro is part of the standard library, which we no longer included.</p>
+<ul>
+<li>
+<p>At this point in time we don’t intend to print anything. We will examine logging in a later exercise; As a result, we can simply <strong>remove</strong> the <code>println!()</code> statement from our code.</p>
+</li>
+<li>
+<p>Build the application with the command:</p>
+</li>
+</ul>
+<pre><code class="language-console">cargo build --target thumbv6m-none-eabi
+</code></pre>
+<p>Now, the compiler is complaining about a missing panic handler (<code>#[panic_handler]</code>). We will discuss panic handlers in detail in the coming lectures. For now an easy way to understand the purpose of a panic handler is: The place where your application goes to die. This can happen for example, when we get an unsuccessful <code>unwrap()</code> call or an out of bounds array access.</p>
+<p>In a <code>no_std</code> application we have a requirement to specify how, are we intending to deal with a panic? Indeed, there are many ways to go about it (breakpoint, loop, UART message, semihosted message, etc.).</p>
+<h4 id="23-panic-implementation"><a class="header" href="#23-panic-implementation">2.3 Panic implementation</a></h4>
+<p>Since we need to provide an implementation for our panic handler. We have a couple of alternative available to us:</p>
+<ol>
+<li>Use an existing implementation from <code>crates.io</code></li>
+<li>Make our own from scratch</li>
+</ol>
+<ul>
+<li>Inside your web-browser, navigate to <a href="https://crates.io">https://crates.io</a> and perform a search for <code>panic_impl</code>.</li>
+</ul>
+<p>You will see numerous implementations available. A commonly used one, due to its simplicity is the <code>panic-halt</code> crate. This crate simply loops forever when a panic occurs. Other options are available such as <code>panic-abort</code>, <code>panic-semihosting</code>, <code>panic-probe</code>, <code>panic-itm</code> and many more.</p>
+<p>For this exercise, we will do the hard work ourselves! As such we will create a <code>panic()</code> function preceded by the attribute <code>#[panic_handler]</code>. This function can only exist <strong>once</strong> inside your program.</p>
+<p>The generalised signature of a panic handler function is : <code>fn(&amp;PanicInfo) -&gt; !</code>, where <code>PanicInfo</code> is a struct containing information about the location of the panic.</p>
+<ul>
+<li>Add the following code to your <code>main.rs</code> file:</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use core::panic::PanicInfo;
+
+#[panic_handler]
+fn panic(_info: &amp;PanicInfo) -&gt; ! {
+    loop {}
+}
+<span class="boring">}</span></code></pre>
+<ul>
+<li>Build the application with the command:</li>
+</ul>
+<pre><code class="language-console">cargo build --target thumbv6m-none-eabi
+</code></pre>
+<p>Stone the crows! A new error has surfaced… This time the compiler indicates that the <code>main()</code> function requires the use of the standard library. Indeed, the <code>main()</code> function isn’t an anodyne function, it carries a lot of baggage with it. When you use it, your compiler and linker tool will provide a significant amount of decoration code to accommodate it (a run-time to call it).</p>
+<p>Since the function <code>main()</code> is problematic for a standalone application, we will simply indicate to the compiler that we don’t have a <code>main()</code> function as it understands it.</p>
+<ul>
+<li>To do so, we will add the attribute <code>#![no_main]</code> to our code as well as remove the <code>main()</code> function altogether.</li>
+</ul>
+<p>We now need to provide the compiler with a function that will contain our code instead of the <code>main()</code> function.</p>
+<h4 id="24-defining-the-applications-entry-point"><a class="header" href="#24-defining-the-applications-entry-point">2.4 Defining the application’s entry point</a></h4>
+<p>Every linked application requires an entry point. Entry points define where an application starts executing. Entry points can be defined in various ways; For instance, via linker scripts command or a linker command line argument. An alternative way to provide an explicit entry point is to create a function named <code>_start()</code> this is recognised as an entry point by the linker when other methods have not been specified.</p>
+<p>For bare-metal applications it often the case that the reset handler is defined as the entry point of an application. However in this exercise we will purposely keep things simple and simply use the <code>_start()</code> function.</p>
+<ul>
+<li>Create a function called <code>_start()</code> inside your <code>main.rs</code> file as shown here:</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>#[unsafe(no_mangle)]
+pub unsafe extern "C" fn _start() -&gt; ! {
+    loop {}
+}
+<span class="boring">}</span></code></pre>
+<p>This requires a bit of clarification. The <code>unsafe extern "C"</code> indicates to the compiler that it should use the C calling conventions for this function instead of those defined by Rust (currently unstable). In other words this defines what registers are used for the function’s arguments as well as some details about stack pointer alignment requirements that we do not need to know at this point.</p>
+<p>The attribute <code>#[unsafe(no_mangle)]</code> indicates to the compiler that it should not use name mangling for the function’s name in order to remain consistent with our required C interface and the linker’s expected entry point’s name.</p>
+<p>Lastly, the “!” indicates that this function is never intended to return. This is a typical scenario for bare-metal applications.</p>
+<h4 id="25-final-build-for-the-standalone-app"><a class="header" href="#25-final-build-for-the-standalone-app">2.5 Final build for the standalone app</a></h4>
+<ul>
+<li>Build the application with the command:</li>
+</ul>
+<pre><code class="language-console">cargo build --target thumbv6m-none-eabi
+</code></pre>
+<p>Huzzah! If all went according to plan, you should now be greeted with a compiler message indicating that the compilation was successful.</p>
+<pre><code class="language-console">&gt; cargo build --target thumbv6m-none-eabi
+Finished dev [unoptimized + debuginfo] target(s) in 0.00s
+</code></pre>
+<p>Given, this app doesn’t do anything of any use besides setting the template for the development of free-standing applications (<code>no_std</code>). Nevertheless we will now be able to use something similar to this or even simpler to create our own bare-metal Rust programs.</p>
+<h4 id="26-did-this-really-work"><a class="header" href="#26-did-this-really-work">2.6 Did this really work?</a></h4>
+<p>To prove that this method is sound we could implement a simple program and disassemble it to check if indeed we generated something useful.</p>
+<p>For this example to remain simple, we are going to program the Cortex-M0 SysTick timer, enable it and simply let it run.</p>
+<ul>
+<li>Modify your <code>main.rs</code> file with the following code:</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span>#![no_std]
+#![no_main]
+
+<span class="boring">fn main() {
+</span>use core::panic::PanicInfo;
+
+const SYSTICK: u32 = 0xE000E010; // SysTick Base Address
+const SYST_RVR: *mut u32 = (SYSTICK + 0x4) as *mut u32; // SysTick Reload Value Register
+const SYST_CVR: *mut u32 = (SYSTICK + 0x8) as *mut u32; // SysTick Current Value Register
+const SYST_CSR: *mut u32 = SYSTICK as *mut u32; // SysTick Control and Status Register
+
+#[panic_handler]
+fn panic(_info: &amp;PanicInfo) -&gt; ! {
+    loop {}
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn _start() -&gt; ! {
+
+    // Disable SysTick timer and clear its current value
+    unsafe {
+        SYST_CSR.write_volatile(0);
+        SYST_CVR.write_volatile(0);
+    }
+
+    // Set reload value for a 1 second delay assuming a 16MHz CPU clock
+    const RELOAD_VALUE: u32 = 16_000_000 - 1;
+    unsafe {
+        SYST_RVR.write_volatile(RELOAD_VALUE);
+    }
+
+    // Enable SysTick timer with processor clock
+    unsafe {
+        SYST_CSR.write_volatile(0x5);
+    }
+
+    loop {
+        // Poll the COUNTFLAG to check if SysTick has counted to 0 since the last read
+        if unsafe { SYST_CSR.read_volatile() } &amp; (1 &lt;&lt; 16) != 0 {
+            // SysTick has counted down to 0, indicating a 1-second delay
+            // Here you could toggle an LED
+        }
+    }
+}
+<span class="boring">}</span></code></pre>
+<ul>
+<li>Build the application with the command:</li>
+</ul>
+<pre><code class="language-console">cargo build --target thumbv6m-none-eabi
+</code></pre>
+<ul>
+<li>Examine the type of binary generated with the command:</li>
+</ul>
+<pre><code class="language-console">elf target/thumbv6m-none-eabi/debug/app header
+</code></pre>
+<p>This should tell you that this is an Arm executable in ELF format.</p>
+<ul>
+<li>You can now quickly check the image’s content with:</li>
+</ul>
+<pre><code class="language-console">cargo objdump --bin app --target=thumbv6m-none-eabi -- --disassemble --source
+</code></pre>
+<p>This probably looks very cryptic to you if you are not familiar with assembly but the interleaved rust instructions should be a good source of guidance. This demonstration should prove that indeed we were able to create a free-standing application.</p>
+<h2 id="part-3-image-and-object-file-manipulations"><a class="header" href="#part-3-image-and-object-file-manipulations">Part 3: Image and object file manipulations</a></h2>
+<h3 id="aims-2"><a class="header" href="#aims-2">Aims</a></h3>
+<p>Now that we have successfully built a free-standing application we may need to perform a number of operations typically related to embedded software development such as examining the content of our object files, along with some introspection tasks.</p>
+<h3 id="background-2"><a class="header" href="#background-2">Background</a></h3>
+<p>Unlike plain-vanilla software development, embedded software development requires the engineer to have a much deeper understanding of how the image was created, how much and which memory resources are being used. Additionally, it might also be necessary to reduce the size of an binary file and even translate it to other formats.</p>
+<h3 id="actions-2"><a class="header" href="#actions-2">Actions</a></h3>
+<h4 id="31-analysing-section-sizes-with-cargo-size"><a class="header" href="#31-analysing-section-sizes-with-cargo-size">3.1 Analysing Section Sizes with <code>cargo size</code></a></h4>
+<ul>
+<li>To get a detailed view of how much space each section of your binary occupies, use the <code>cargo size</code> command as follows:</li>
+</ul>
+<pre><code class="language-sh">cargo size --bin app --target thumbv6m-none-eabi
+</code></pre>
+<p>This command provides a summary of the sizes of all sections within your binary. Take note of the sizes of the code, data and zero initialised (bss) sections. Understanding the distribution of space usage across different sections can help in identifying areas for optimization.</p>
+<h4 id="32-listing-symbols-with-cargo-nm"><a class="header" href="#32-listing-symbols-with-cargo-nm">3.2 Listing Symbols with <code>cargo nm</code></a></h4>
+<ul>
+<li>To delve deeper into the symbols within your binary, the following command can be used:</li>
+</ul>
+<pre><code class="language-sh">cargo nm --bin app --target thumbv6m-none-eabi
+</code></pre>
+<p>This command lists all symbols in the binary, demangling their names for better readability and sorting them alphabetically. Due to the simplicity of our code, you should only be able to see a single <code>_start</code> symbol.</p>
+<ul>
+<li>However, if we restructure our code, adding a <code>systick_init()</code> function (as shown bellow); and re-run the <code>build</code> and <code>nm</code> cargo sub-commands, you will now see symbols for the two functions:</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span>#![no_std]
+#![no_main]
+
+<span class="boring">fn main() {
+</span>use core::panic::PanicInfo;
+
+const SYSTICK: u32 = 0xE000E010; // SysTick Base Address
+const SYST_RVR: *mut u32 = (SYSTICK + 0x4) as *mut u32; // SysTick Reload Value Register
+const SYST_CVR: *mut u32 = (SYSTICK + 0x8) as *mut u32; // SysTick Current Value Register
+const SYST_CSR: *mut u32 = SYSTICK as *mut u32; // SysTick Control and Status Register
+
+#[panic_handler]
+fn panic(_info: &amp;PanicInfo) -&gt; ! {
+    loop {}
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn _start() -&gt; ! {
+    systick_init();
+
+    loop {
+        // Poll the COUNTFLAG to check if SysTick has counted to 0 since the last read
+        if unsafe { SYST_CSR.read_volatile() } &amp; (1 &lt;&lt; 16) != 0 {
+            // SysTick has counted down to 0, indicating a 1-second delay
+            // Here you could toggle an LED or perform some other operation
+            // For this example, we'll just continue looping
+        }
+    }
+}
+
+#[unsafe(no_mangle)]
+fn systick_init() {
+    // Disable SysTick timer and clear its current value
+    unsafe {
+        SYST_CSR.write_volatile(0);
+        SYST_CVR.write_volatile(0);
+    }
+
+    // Set reload value for a 1 second delay assuming a 48MHz CPU clock
+    // The SysTick is a 24-bit timer, so the reload value must not exceed 0x00FFFFFF.
+    const RELOAD_VALUE: u32 = 16_000_000 - 1; // Adjust the clock speed accordingly
+    unsafe {
+        SYST_RVR.write_volatile(RELOAD_VALUE);
+    }
+
+    // Enable SysTick timer with processor clock
+    unsafe {
+        SYST_CSR.write_volatile(0x5);
+    }
+}
+<span class="boring">}</span></code></pre>
+<p><strong>Note</strong>: Observe how we are also directing to the compiler to avoid name mangling for the <code>systick_init()</code> function. If you are of an inquisitive disposition, you could remove this attribute to see the mangled version generated by the Rust compiler.</p>
+<h4 id="33-exploring-binary-sections-with-cargo-readobj"><a class="header" href="#33-exploring-binary-sections-with-cargo-readobj">3.3 Exploring Binary Sections with <code>cargo readobj</code></a></h4>
+<ul>
+<li>To get a comprehensive list of all sections in your binary, run:</li>
+</ul>
+<pre><code class="language-sh">cargo readobj --bin app --target thumbv6m-none-eabi  -- --sections
+</code></pre>
+<blockquote>
+<p>A refresher on ELF linker sections</p>
+<ul>
+<li><code>.text</code> contains the program instructions</li>
+<li><code>.rodata</code> contains constant values like strings</li>
+<li><code>.data</code> contains statically allocated variables whose initial values are <em>not</em> zero</li>
+<li><code>.bss</code> also contains statically allocated variables whose initial values <em>are</em> zero</li>
+</ul>
+</blockquote>
+<p>This command lists all of the sections fond inside the image file. Note the presence of the code section (.text). Take a note of the size of the <code>.rodata</code> section for a later comparison.</p>
+<ul>
+<li>We can modify the code to include a <code>static</code> variable and some dummy code accessing the data to prevent the compiler from optimising it away:</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span>#![no_std]
+#![no_main]
+
+<span class="boring">fn main() {
+</span>use core::panic::PanicInfo;
+
+#[unsafe(no_mangle)]
+pub static MY_DATA: u32 = 0xDEADBEEF;
+
+const SYSTICK: u32 = 0xE000E010; // SysTick Base Address
+const SYST_RVR: *mut u32 = (SYSTICK + 0x4) as *mut u32; // SysTick Reload Value Register
+const SYST_CVR: *mut u32 = (SYSTICK + 0x8) as *mut u32; // SysTick Current Value Register
+const SYST_CSR: *mut u32 = SYSTICK as *mut u32; // SysTick Control and Status Register
+
+#[panic_handler]
+fn panic(_info: &amp;PanicInfo) -&gt; ! {
+    loop {}
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn _start() -&gt; ! {
+
+    unsafe {
+        // Volatile read to ensure the data is considered used
+        let _ = core::ptr::read_volatile(&amp;MY_DATA as *const u32);
+    }
+
+    systick_init();
+
+    loop {
+        // Poll the COUNTFLAG to check if SysTick has counted to 0 since the last read
+        if unsafe { SYST_CSR.read_volatile() } &amp; (1 &lt;&lt; 16) != 0 {
+            // SysTick has counted down to 0, indicating a 1-second delay
+            // Here you could toggle an LED or perform some other operation
+            // For this example, we'll just continue looping
+        }
+    }
+}
+
+#[unsafe(no_mangle)]
+fn systick_init() {
+    // Disable SysTick timer and clear its current value
+    unsafe {
+        SYST_CSR.write_volatile(0);
+        SYST_CVR.write_volatile(0);
+    }
+
+    // Set reload value for a 1 second delay assuming a 48MHz CPU clock
+    // The SysTick is a 24-bit timer, so the reload value must not exceed 0x00FFFFFF.
+    const RELOAD_VALUE: u32 = 16_000_000 - 1; // Adjust the clock speed accordingly
+    unsafe {
+        SYST_RVR.write_volatile(RELOAD_VALUE);
+    }
+
+    // Enable SysTick timer with processor clock
+    unsafe {
+        SYST_CSR.write_volatile(0x5);
+    }
+}
+<span class="boring">}</span></code></pre>
+<p>Re-build the executable and re-run the <code>readobj</code> sub-command. This time, you should find an additional section of the <code>.rodata</code> kind. Its size is 4 bytes greater that the previously recorded value; Corresponding to a <code>u32</code> value. Note how a static variable exists inside the image file; However the <code>const</code> are not visible. This is the substantive difference between a <code>static</code> and a <code>const</code> object in Rust.</p>
+<h4 id="34-disassembling-code-with-cargo-objdump"><a class="header" href="#34-disassembling-code-with-cargo-objdump">3.4 Disassembling Code with <code>cargo objdump</code></a></h4>
+<ul>
+<li>It would be interesting to see how is the <code>static</code> value is represented inside the image file. For this, we can disassemble the file with the following command:</li>
+</ul>
+<pre><code class="language-console">cargo objdump --bin app --target thumbv6m-none-eabi -- -s -j.rodata -t | less
+</code></pre>
+<p>This command disassembles the image file. See if you can find the section containing the static value MY_DATA. Can you correlate what you see in the disassembly with the original Rust code? Can you think of a way to change the section type from being a <code>.rodata</code> to a <code>.data</code> instead?</p>
+<h4 id="35-converting-to-raw-binary-format-with-cargo-objcopy"><a class="header" href="#35-converting-to-raw-binary-format-with-cargo-objcopy">3.5 Converting to Raw Binary Format with <code>cargo objcopy</code></a></h4>
+<ul>
+<li>For deploying on embedded systems, it’s often necessary to have your program in a raw binary format. Achieve this conversion using <code>cargo objcopy</code>:</li>
+</ul>
+<pre><code class="language-console">cargo objcopy --bin app --target thumbv6m-none-eabi  -- -O binary app.bin
+</code></pre>
+<p>This command converts your ELF binary (<code>app</code>) into a raw binary format (<code>app.bin</code>). This is a crucial step for embedded systems when we consider factors like bootloader compatibility and memory layout.</p>
+<h4 id="36-reducing-binary-size-with-cargo-strip"><a class="header" href="#36-reducing-binary-size-with-cargo-strip">3.6 Reducing Binary Size with <code>cargo strip</code></a></h4>
+<ul>
+<li>To remove all symbols from your binary, thus reducing its size for deployment, use <code>cargo strip</code>:</li>
+</ul>
+<pre><code class="language-sh">cargo strip --bin app --target thumbv6m-none-eabi -- -o app_stripped
+</code></pre>
+<p>This creates a new binary (<code>app_stripped</code>) without any debug symbols. You can now compare the sizes of both the original <code>app</code> with the command: <code>ls -lt ./target/thumbv6m-none-eabi/debug/</code> with the size of the generated <code>app_stripped</code> file found in the current directory.</p>
+<h2 id="part-4-executing-embedded-rust-code-inside-an-emulated-environment"><a class="header" href="#part-4-executing-embedded-rust-code-inside-an-emulated-environment">Part 4: Executing embedded Rust code inside an emulated environment</a></h2>
+<h3 id="aims-3"><a class="header" href="#aims-3">Aims</a></h3>
+<p>We now want to execute our program on a micro-controller. For this step we are going to use the very popular processor/system emulator QEMU. In this exercise we have settled on the NRF51 device from Nordic.
+Before we can go ahead and load our application on a micro-controller we will need to place the vector table, code and data sections of our image files at very specific memory locations.</p>
+<h3 id="background-3"><a class="header" href="#background-3">Background</a></h3>
+<p>Having a free-standing application that compiles is certainly a step forward. Nevertheless, this in itself isn’t sufficient to run our program. Some fundamental elements still need to be put in place. An embedded application requires a vector table, pointing to the reset and exception handlers, a linker script indicating the placements of each sections contained inside the image file.
+Lastly, it would be ideal if we could get some information about our code’s execution. This can be achieved through a mechanism called semi-hosting.</p>
+<h3 id="actions-3"><a class="header" href="#actions-3">Actions</a></h3>
+<h4 id="41-getting-a-virtual-hardware-environment-up-and-running"><a class="header" href="#41-getting-a-virtual-hardware-environment-up-and-running">4.1 Getting a virtual hardware environment up and running</a></h4>
+<ul>
+<li>To test if QEMU is already installed inside your environment you can issue the command:</li>
+</ul>
+<pre><code class="language-console">qemu-system-arm -M help
+</code></pre>
+<p>This will display all of the available emulated Arm machines. QEMU isn’t limited to Arm processors and can be used to emulate many more architectures. For now however, we will limit ourselves to using Arm based MCUs.</p>
+<ul>
+<li>If you are not using the provided VM, you will have to install QEMU with your package manager. For instance with a UBUNTU/Debian operating system, use the command:</li>
+</ul>
+<pre><code class="language-console">sudo apt install qemu-system-arm
+</code></pre>
+<ul>
+<li>Make sure the version you have installed is &gt;= 8.2.94. If your package manager does not offer an up-to-date version, you can perform a compilation from sources. More information on installing QEMU from source can be found here:</li>
+</ul>
+<pre><code class="language-console">https://www.qemu.org/download/
+</code></pre>
+<p>Earlier in this exercise, we successfully compiled our free-standing application but you might have noted that we did not provide any linker scripts or even vector table definition. In other words the linker used default settings to generate our image.
+This is unfortunately not sufficient for an application to run on hardware. As a result we will now add the last finishing touches to our project before we can run it inside the QEMU microbit emulator.</p>
+<h4 id="42-creating-a-minimal-vector-table"><a class="header" href="#42-creating-a-minimal-vector-table">4.2 Creating a minimal vector table</a></h4>
+<p>A minimal vector table in a cortex-m has a reset handler function inside of it. That reset handler is invoked automatically by the processor at boot time. To create this table, we will need to rely both on some Rust code and the linker script.</p>
+<ul>
+<li>Inside the existing <code>main.rs</code> file, add the following code by the end of the file.</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>// The reset vector, a pointer into the reset handler
+#[unsafe(link_section = ".vector_table.reset_vector")]
+#[unsafe(no_mangle)]
+pub static RESET_VECTOR: unsafe extern "C" fn() -&gt; ! = _start;
+<span class="boring">}</span></code></pre>
+<p>In this code, we are creating a function pointer <code>RESET_VECTOR</code> and assigning it the address of the <code>_start</code> function. Once done, we provide an explicit section name <code>.vector_table.reset_vector</code> for this static value. This will then be used inside of the linker script to manually assign a location for this static variable.</p>
+<h4 id="43-adding-a-linker-script-to-the-free-standing-application"><a class="header" href="#43-adding-a-linker-script-to-the-free-standing-application">4.3 Adding a linker script to the free-standing application</a></h4>
+<p>At the root of your project’s directory (in the same directory as the <code>Cargo.toml</code> file) create a new file called <code>link.x</code>. Add the following code to this file:</p>
+<pre><code class="language-c">/* Memory layout of the NRF51 microcontroller */
+/* 1K = 1 KiBi = 1024 bytes */
+MEMORY
+{
+  FLASH : ORIGIN = 0x00000000, LENGTH = 256K
+  RAM : ORIGIN = 0x20000000, LENGTH = 16K
+}
+
+/* The entry point is the reset handler */
+ENTRY(_start);
+
+EXTERN(RESET_VECTOR);
+
+SECTIONS
+{
+  .vector_table ORIGIN(FLASH) :
+  {
+    /* First entry: initial Stack Pointer value */
+    LONG(ORIGIN(RAM) + LENGTH(RAM));
+
+    /* Second entry: reset vector */
+    KEEP(*(.vector_table.reset_vector));
+  } &gt; FLASH
+
+  .text :
+  {
+    *(.text .text.*);
+  } &gt; FLASH
+
+  .rodata : ALIGN(4)
+  {
+    *(.rodata .rodata.*);
+
+    . = ALIGN(4);
+  } &gt; FLASH
+
+  .data : ALIGN(4)
+  {
+    . = ALIGN(4);
+    *(.data .data.*);
+    . = ALIGN(4); /* 4-byte align the end (VMA) of this section */
+  } &gt; RAM AT&gt;FLASH
+
+  /DISCARD/ :
+  {
+    *(.ARM.exidx .ARM.exidx.*);
+  }
+}
+
+</code></pre>
+<p>The description of a linker script goes beyond the scope of this exercise and will be discussed in later lectures. Nevertheless, for the sake of clarity we can see a <code>MEMORY</code> keyword, used to define the memory layout of our device according to the data book of that MCU.
+The keyword <code>ENTRY</code> defines an explicit entry point for our application. In this case <code>_start</code>. Finally the Keyword SECTIONS defines the location of output sections, made up from input sections. In simpler words, the <code>SECTIONS</code> allows us to explicitly position code and data inside the image file and the memory during execution time.
+In this particular case, the output section <code>.vector_table</code> will be located at 0x0 and its first element will be the top address of the RAM (the stack start address). More importantly, the second entry refers to the symbol we defined inside the Rust <code>main.rs</code> file: <code>.vector_table.reset_vector</code> and we are indicating that it will be placed straight after the stack pointer value; at the address 0x4.</p>
+<h4 id="44-providing-the-linker-script-to-the-cargo-build-utility"><a class="header" href="#44-providing-the-linker-script-to-the-cargo-build-utility">4.4 Providing the linker script to the Cargo build utility</a></h4>
+<p>Although, it is possible to provide information about the targeted device and the chosen linker script to Cargo, in practice it is cumbersome. For this reason we will create a helper file used by Cargo during the build process.
+This file will provide the typical information needed for cross compiling a project.</p>
+<ul>
+<li>At the top of your project (next to the <code>src</code> directory) create a new directory called: <code>.cargo</code></li>
+</ul>
+<pre><code class="language-console">mkdir .cargo
+</code></pre>
+<ul>
+<li>Inside this directory, create a new file called: <code>config.toml</code> and copy the following code inside it:</li>
+</ul>
+<pre><code class="language-toml">[target.thumbv6m-none-eabi]
+rustflags = ["-C", "link-arg=-Tlink.x"]
+
+[build]
+target = "thumbv6m-none-eabi"
+
+</code></pre>
+<p>This is it! We can now build and flash our application, we have all of that we need to do so. However, the result would not be very spectacular since nothing will be displayed.
+In the next and last step of this exercise we are going to add our first (no_std) crate to our project to give us printing super powers. Once done, we should be able to run our program and witness it in all of its deserved glory.</p>
+<h4 id="45-enable-semi-hosting-in-your-applications"><a class="header" href="#45-enable-semi-hosting-in-your-applications">4.5 Enable semi-hosting in your applications</a></h4>
+<p>We will need to tell cargo about our new required dependencies. This is done inside the <code>Cargo.toml</code> file at the top of you project.</p>
+<ul>
+<li>Open the file and alter the file such that it looks like this:</li>
+</ul>
+<pre><code class="language-toml">[package]
+name = "app"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+cortex-m-semihosting = "0.5.0"
+</code></pre>
+<p>This informs Cargo of the <code>cortex-m-semihosting</code> dependency.</p>
+<h4 id="46-using-semi-hosting-inside-your-program"><a class="header" href="#46-using-semi-hosting-inside-your-program">4.6 Using semi-hosting inside your program</a></h4>
+<p>Now that we have added the semi-hosting crate to our dependencies, we can use it inside our <code>main.rs</code> file.</p>
+<ul>
+<li>Include the following use clause inside your code.</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>use cortex_m_semihosting::hprintln;
+<span class="boring">}</span></code></pre>
+<p>With this in place, we can now call this function just like a <code>println!()</code> macro. Inside the main code loop add message like this:</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>hprintln!("Old school Blink!\n");
+<span class="boring">}</span></code></pre>
+<p>All in all, your program should look like this:</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span>#![no_std]
+#![no_main]
+
+<span class="boring">fn main() {
+</span>use core::panic::PanicInfo;
+use cortex_m_semihosting::hprintln;
+
+#[unsafe(no_mangle)]
+pub static MY_DATA: u32 = 0xDEADBEEF;
+
+const SYSTICK: u32 = 0xE000E010; // SysTick Base Address
+const SYST_RVR: *mut u32 = (SYSTICK + 0x4) as *mut u32; // SysTick Reload Value Register
+const SYST_CVR: *mut u32 = (SYSTICK + 0x8) as *mut u32; // SysTick Current Value Register
+const SYST_CSR: *mut u32 = SYSTICK as *mut u32; // SysTick Control and Status Register
+
+#[panic_handler]
+fn panic(_info: &amp;PanicInfo) -&gt; ! {
+    loop {}
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn _start() -&gt; ! {
+
+    hprintln!("Hello, world!");
+
+    unsafe {
+        // Volatile read to ensure the data is considered used
+        let _ = core::ptr::read_volatile(&amp;MY_DATA as *const u32);
+    }
+
+    systick_init();
+
+    loop {
+        // Poll the COUNTFLAG to check if SysTick has counted to 0 since the last RELOAD_VALUE
+        if unsafe { SYST_CSR.read_volatile() } &amp; (1 &lt;&lt; 16) != 0 {
+            // SysTick has counted down to 0, indicating a 1-second delay
+            // Here you could toggle an LED or perform some other operation
+            // For this example, we'll just continue looping
+            hprintln!("Old school Blink!\n");
+        }
+    }
+}
+
+#[unsafe(no_mangle)]
+fn systick_init() {
+    // Disable SysTick timer and clear its current value
+    unsafe {
+        SYST_CSR.write_volatile(0);
+        SYST_CVR.write_volatile(0);
+    }
+
+    // Set reload value for a 1 second delay assuming a 48MHz CPU clock
+    // The SysTick is a 24-bit timer, so the reload value must not exceed 0x00FFFFFF.
+    const RELOAD_VALUE: u32 = 16_000_000 - 1; // Adjust the clock speed accordingly
+    unsafe {
+        SYST_RVR.write_volatile(RELOAD_VALUE);
+    }
+
+    // Enable SysTick timer with processor clock
+    unsafe {
+        SYST_CSR.write_volatile(0x5);
+    }
+}
+
+// The reset vector, a pointer into the reset handler
+#[unsafe(link_section = ".vector_table.reset_vector")]
+#[unsafe(no_mangle)]
+pub static RESET_VECTOR: unsafe extern "C" fn() -&gt; ! = _start;
+<span class="boring">}</span></code></pre>
+<p>We will now rebuild our free-standing app with the simple command:</p>
+<pre><code class="language-console">cargo build
+</code></pre>
+<h4 id="47-launching-the-application-in-qemu"><a class="header" href="#47-launching-the-application-in-qemu">4.7 Launching the Application in QEMU</a></h4>
+<p>Invoke QEMU to simulate the microbit (NRF51 MCU) and execute your application with semihosting enabled for console output. Open a terminal and run the following command:</p>
+<pre><code class="language-console">qemu-system-arm \
+          -cpu cortex-m0 \
+          -machine microbit \
+          -nographic \
+          -kernel target/thumbv6m-none-eabi/debug/app \
+          -semihosting-config enable=on,target=native
+</code></pre>
+<p>The <code>-semihosting</code> flag enables semihosting support, and <code>-nographic</code> disables graphical output, directing any semihosting output to the console. The <code>target=native</code> specifies that the semihosting operations should be directed to the native system on which QEMU is running. Essentially, it means that the semihosting calls made by the guest will be handled by the host as if they were originating from a native application on the host.</p>
+<p>Following this command you should see the iconic “Hello World” message being printed via a semihosted call. This is followed by calls to the blinky message at one seconds intervals.
+This demonstrates the use of the SysTick timer inside the MCU, as well as the ability to communicate via semihosting.</p>
+<p>If you want to, you can try to use common monitor mode commands to control the virtual platform. To do so, toggle to the monitor mode by typing:</p>
+<pre><code class="language-console">Ctrl + a
+c
+</code></pre>
+<p>At this point you will see the prompt <code>(qemu)</code> displayed. You can now try the commands:</p>
+<pre><code class="language-console">info registers
+system_reset
+</code></pre>
+<h4 id="48-terminating-the-qemu-application"><a class="header" href="#48-terminating-the-qemu-application">4.8 Terminating the QEMU application</a></h4>
+<p>When in console mode (qemu), you can type: <code>quit</code> to exit the qemu emulation.</p>
+<h4 id="49-if-you-have-time-exiting-qemu-from-the-rust-code"><a class="header" href="#49-if-you-have-time-exiting-qemu-from-the-rust-code">4.9 If you have time: Exiting QEMU from the Rust code</a></h4>
+<p>For a fun experiment, you could modify the existing Rust code to include a mechanism for exiting the application on a specific condition.
+To this effect, the semihosting crate we have added to our project in an earlier step, has a module called <code>debug</code> that can be used to terminate a QEMU session.
+You can find the documentation for this module here:</p>
+<p><code>https://docs.rs/cortex-m-semihosting/0.5.0/cortex_m_semihosting/debug/index.html</code></p>
+<p>Following the instructions found on this site and your existing knowledge:</p>
+<ol>
+<li>Bring the <code>debug</code> module in scope inside your <code>main.rs</code> file</li>
+<li>Add a counter variable inside your <code>_start</code> function to count the number times we have blinked</li>
+<li>When the count has reached 10, you should use the successful exit code to exit the application</li>
+<li>Rebuild and re-run the application</li>
+<li>Verify the you see the expected behaviour</li>
+</ol>
+
+                        </div>
+                        <div class="sidetoc">
+                            <nav class="pagetoc"></nav>
+                        </div>
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+
+                            <a rel="next prefetch" href="02_project-configuration-and-hardware-platforms.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+
+                    <a rel="next prefetch" href="02_project-configuration-and-hardware-platforms.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+        <!-- Livereload script (if served using the cli tool) -->
+        <script>
+            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
+            const socket = new WebSocket(wsAddress);
+            socket.onmessage = function (event) {
+                if (event.data === "reload") {
+                    socket.close();
+                    location.reload();
+                }
+            };
+
+            window.onbeforeunload = function() {
+                socket.close();
+            }
+        </script>
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/pagetoc-336e7394.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

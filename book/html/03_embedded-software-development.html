@@ -1,0 +1,1053 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Embedded Software Development - Rust for Embedded Systems</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/pagetoc-10674caa.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-4f7a060a.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-6f5f2647.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Rust for Embedded Systems</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <div class="content-wrap">
+                            <h1 id="embedded-software-development"><a class="header" href="#embedded-software-development">Embedded Software Development</a></h1>
+<h2 id="part-1-finding-available-resources"><a class="header" href="#part-1-finding-available-resources">Part 1: Finding Available Resources</a></h2>
+<h3 id="aims"><a class="header" href="#aims">Aims</a></h3>
+<p>We will start by finding our way through the plethora of resources available for embedded software development.</p>
+<h3 id="background"><a class="header" href="#background">Background</a></h3>
+<p>When starting with embedded Rust, it is easy to get overwhelmed by the amount of documentation and code resources available. In this exercise we will navigate our way through the typical sources required for creating an embedded Rust project.
+For this exercise we intend to use the <a href="https://stm32-base.org/boards/STM32F103C8T6-Blue-Pill">blue-pill</a> development board. This board features an STM32F103 MCU with a  Cortex-M3 and typical peripherals. Noticeably, the development board itself has next to nothing else on it.</p>
+<p><em>TL;DR (not)</em></p>
+<p>Feel free to <strong>skip</strong> this sub-section and move to the Actions section <strong>if you are already familiar</strong> with the basics of programming an MCU in particular the memory map and GPIO aspects.</p>
+<p>Right, let’s delve into the memory and registers of the STM32F103 microcontroller, drawing upon the provided sources, to set the stage for your bare-metal embedded software development, particularly focusing on the GPIO peripheral.</p>
+<p><strong>Introduction to Memory and Registers</strong></p>
+<p>A microcontroller (MCU) is essentially a compact computer featuring a CPU, RAM for temporary data storage, Flash memory to hold the firmware code, and various pins for interaction with the outside world. These pins are often connected to internal components called peripherals.</p>
+<p>The STM32F10xxx microcontrollers, including the STM32F103, are based on the Arm Cortex-M3 core. Like other MCUs, they organise their internal resources within a 32-bit address space. Within this address space, different regions are mapped to various components of the MCU. For example, the internal Flash memory, where your program instructions reside, is mapped to a specific address range, typically starting around <code>0x08000000</code>. The embedded SRAM, used for variable storage and the program stack, starts at address <code>0x20000000</code>.</p>
+<p>Crucially for embedded programming, the MCU’s peripherals – such as General-Purpose Input/Output (GPIO) ports, timers, communication interfaces like UART, SPI, I2C, USB, or CAN – are also mapped into this 32-bit address space. These peripheral memory regions are essentially collections of 32-bit <strong>registers</strong>.</p>
+<p>Each register is a specific 4-byte memory location at a particular address within the peripheral’s region. By writing values to these registers, your firmware code can control the behaviour and configuration of the corresponding peripheral circuitry. Conversely, reading from these registers allows your code to obtain data or the current state of the peripheral. This concept of interacting with hardware by reading and writing to memory addresses is known as <strong>memory-mapped peripherals</strong>.</p>
+<p><strong>STM32F10xxx Memory Layout</strong></p>
+<p>While a full memory map diagram isn’t provided in the sources, we understand that the addressable memory space is divided into main blocks. The Flash memory, SRAM, and various peripheral registers each occupy specific ranges within this space. The <a href="https://www.st.com/resource/en/reference_manual/rm0008-stm32f101xx-stm32f102xx-stm32f103xx-stm32f105xx-and-stm32f107xx-advanced-armbased-32bit-mcus-stmicroelectronics.pdf">STM32F10xxx reference manual (RM0008)</a> provides boundary addresses for many peripherals.</p>
+<p>For instance, the Rust code snippet you provided specifically gives the base address for the GPIOC controller as <code>0x4001_1000</code>. This address marks the beginning of the memory region allocated to the GPIOC peripheral, where all its control, configuration, and data registers are located.</p>
+<p><strong>The GPIOC Controller Memory Region</strong></p>
+<p>The General-Purpose I/O (GPIO) peripherals on the STM32F10xxx, like GPIOC, are essential for controlling the state of the physical pins that stick out of the MCU package. Each GPIO port, such as GPIO Port C (GPIOC), has a dedicated set of memory-mapped registers. These registers allow you to configure each individual pin (e.g., PC0, PC1, …, PC15) for various purposes, such as digital input, digital output (either push-pull or open-drain), analogue input, or to connect it to an internal peripheral’s function (alternate function).</p>
+<p>The GPIOC controller’s memory region, starting at <code>0x4001_1000</code>, contains the specific registers needed to control the pins of Port C.</p>
+<p><strong>GPIO Registers and Pin Configuration (Focus on GPIOC and PC13)</strong></p>
+<p>Each GPIO port (GPIOx, where x can be A, B, C, etc.) has a standard set of registers:</p>
+<ul>
+<li><strong><code>GPIOx_CRL</code> (Port configuration register low)</strong>: Configures pins 0 through 7 of the port.</li>
+<li><strong><code>GPIOx_CRH</code> (Port configuration register high)</strong>: Configures pins 8 through 15 of the port.</li>
+<li><strong><code>GPIOx_IDR</code> (Port input data register)</strong>: Contains the current digital input values of the pins. These bits are read-only.</li>
+<li><strong><code>GPIOx_ODR</code> (Port output data register)</strong>: Contains the current digital output values set by software for pins configured as output. These bits can be read and written.</li>
+<li><strong><code>GPIOx_BSRR</code> (Port bit set/reset register)</strong>: Allows atomic (single-operation) setting or clearing of individual bits in the <code>GPIOx_ODR</code>. This is useful to avoid issues that could arise from read-modify-write operations being interrupted.</li>
+<li><strong><code>GPIOx_BRR</code> (Port bit reset register)</strong>: Another register for clearing bits in the <code>GPIOx_ODR</code>, often used in conjunction with BSRR or instead of the BR section of BSRR.</li>
+<li><strong><code>GPIOx_LCKR</code> (Port configuration lock register)</strong>: Allows locking the configuration of the pins to prevent accidental changes.</li>
+</ul>
+<p>To configure a specific pin, like PC13, you need to modify the relevant configuration register. Since PC13 is pin 13 (greater than 7), its configuration is controlled by the <code>GPIOC_CRH</code> register. Each pin’s configuration uses 4 bits within the <code>CRL</code> or <code>CRH</code> register. For PC13 (pin 13), these 4 bits are located at bit positions 20 through 23 within the <code>CRH</code> register.</p>
+<p>After a reset, the I/O ports are typically configured in Input Floating mode. To use PC13 to drive an LED, we need to configure it as an output. LEDs are often connected between the pin and the positive supply voltage (VDD), meaning the pin needs to be driven low to turn the LED on (active low). This setup requires an <strong>open-drain output</strong> configuration. The STMicroelectronics RM0008 document indicates that the configuration bits (<code>CNF[1:0]</code> and <code>MODE[1:0]</code>) within the <code>CRH</code> register control both the output mode (e.g., 2MHz or 50MHz speed) and the output configuration (push-pull or open-drain). This, in practice means that we will have to write a specific 4-bit pattern (combining <code>CNF</code> and <code>MODE</code>) to bits 20-23 of <code>GPIOC_CRH</code> that corresponds to this mode.</p>
+<p>Furthermore, STM32 MCUs require that the clock for a peripheral, like GPIOC, must be enabled via the Reset and Clock Control (RCC) unit before its registers can be accessed.</p>
+<h3 id="actions"><a class="header" href="#actions">Actions</a></h3>
+<h4 id="11-finding-a-board-project-template"><a class="header" href="#11-finding-a-board-project-template">1.1 Finding a board project template</a></h4>
+<p>Often, starting a project from a provided template is the path of least resistance. Always bearing in mind that the quality of open source projects varies widely. Projects’ templates usually provide you with a mostly configured environment and device, ready to be customised, compiled and debugged. A first place to turn to is <code>github</code> under the tag: <a href="https://github.com/topics/cargo-generate">cargo-generate</a>.</p>
+<ul>
+<li>Browse through the list of projects to get a feel for what is available.</li>
+</ul>
+<p>You should eventually find a few templates of relevance. For instance:</p>
+<ol>
+<li><a href="https://github.com/mendelt/bluepill-template">https://github.com/mendelt/bluepill-template</a> (board specific)</li>
+</ol>
+<p>Alternatively, you can use your favourite search engine and look for:</p>
+<p><code>rust cargo template stm32</code></p>
+<p>You should be able to find a project like this one:</p>
+<ol>
+<li><a href="https://github.com/burrbull/stm32-template/">https://github.com/burrbull/stm32-template/</a> (MCU specific)</li>
+</ol>
+<p>Once you have established that you have found the ideal template for your current needs it is possible (not <strong>now though</strong>) to execute a command like:</p>
+<pre><code class="language-console">cargo generate --git https://github.com/burrbull/stm32-template/
+</code></pre>
+<p>This command would trigger an interactive installation process allowing you to customise your given project.</p>
+<p>In situation were you cannot find a template project for your given board or your given MCU. You could alternatively use an MCU agnostic project’s template such as:</p>
+<pre><code class="language-console">cargo generate \
+    --git https://github.com/knurling-rs/app-template \
+    --branch main \
+    --name app
+</code></pre>
+<p>This will allow you to create a project based on Arm Cortex-M micro-controllers, leaving you to customise the missing information required for your specific MCU, such as the memory map definition.</p>
+<h4 id="12-finding-a-hal-crate"><a class="header" href="#12-finding-a-hal-crate">1.2 Finding a HAL crate</a></h4>
+<p>Unfortunately, at times, it is not possible to find a desirable project template.  Consequently you would have to create a blank project from nothing with the <code>cargo new </code> command. Luckily, it is still possible to proceed fairly seamlessly with the rest of your development provided you can find the right startup crates such as the run-times crates.</p>
+<p>Once again, go to the <a href="https://crates.io/">crates.io</a> web-site you can search for keywords such as:</p>
+<pre><code class="language-console">cortex-m-rt
+risc-v-rt
+mips-rt
+</code></pre>
+<p>These crates hold the minimal code structure to bring an MCU to life such as basic linker scripts, entry point attributes, reset handler, scatter-loading and memory initialisation functions, vector tables, default exception handlers.</p>
+<p>In addition to the run-time crate, you will generally want two other crates:</p>
+<ol>
+<li>
+<p>The core crate for instance the <code>cortex-m</code> or the <code>risc-v</code>,  crates defining core peripherals such as the system timer, the debug hardware, the core registers, memory protection unit, interrupt controller, cache controller (if available), assembly intrinsics and more.</p>
+</li>
+<li>
+<p>The MCU crate defining peripherals that exist outside of the core macrocell such as UARTs, DMA, I²C controllers, SPI controllers, GPIO controllers, clock managers, and many more.</p>
+</li>
+</ol>
+<ul>
+<li>Search <a href="https://crates.io/">crates.io</a>   for the term <code>stm32</code> or the term <code>stm32f1xx</code></li>
+</ul>
+<p>You should be able to see numerous crates for STMicroelectronics cores some of these crate are PAC crates, some of them are HAL crates. For instance you should find this HAL crate:</p>
+<p>https://crates.io/crates/stm32f1xx-hal</p>
+<p><strong>Note</strong>: HAL crates are themselves build on top of automatically generated PAC crates. They are in effect an abstraction of what the PAC provides.</p>
+<p>Reading through the home page documentation and evaluating the popularity of the crate would normally give you a feel for how good the crate is.</p>
+<h4 id="13-finding-more-information-about-a-given-crate"><a class="header" href="#13-finding-more-information-about-a-given-crate">1.3 Finding more information about a given crate</a></h4>
+<p>Once you found the crate you want to use, the next step will be to get documentation for it and even example code if possible. Once again, your mileage may vary depending on how well supported the open-source crate is.</p>
+<p>Your first choice for documentation source should be:</p>
+<p><code>http://docs.rs/YOUR_CRATE_NAME_GOES_HERE</code></p>
+<p>i.e:</p>
+<p><code>https://docs.rs/stm32f1xx-hal/</code></p>
+<p>This documentation was auto generated from the comments placed inside the source code of the crate.</p>
+<ul>
+<li>Browse down the <code>stm32f1xx-hal</code> documentation page to find out what type of boiler-plate code is required to get started with one of these MCU.</li>
+</ul>
+<p>In our case here is what the documentation tells us we need before we can make use of the various peripherals found inside a STM32F103 MCU:</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>// Get access to the device specific peripherals from the peripheral access crate
+let dp = pac::Peripherals::take().unwrap();
+
+// Take ownership over the raw flash and rcc devices and convert them into the corresponding
+// HAL structs
+let mut flash = dp.FLASH.constrain();
+let mut rcc = dp.RCC.constrain();
+
+// Freeze the configuration of all the clocks in the system and store the frozen frequencies in
+// `clocks`
+let clocks = rcc.cfgr.sysclk(8.MHz()).freeze(&amp;mut flash.acr);
+
+// Prepare the alternate function I/O registers
+let mut afio = dp.AFIO.constrain();
+<span class="boring">}</span></code></pre>
+<p>Do not feel to overwhelmed by this code. This information will vary, depending on the MCU and also depending on the vendor. Some crates are simpler to use than others just like with other HALs from other programming languages.</p>
+<p>From this web-page it is then possible to navigate to different parts of the code to determine which methods and data types can be used.</p>
+<p>Nevertheless, looking though auto-generated documentation can be daunting at times. A better option is to find code examples that can then be customised to fit your needs. These examples can generally be found inside the github repository for the chosen HAL. The address of the repository can be found on the right hand side of the <a href="crates.io">crates.io</a>  pages. For instance, if you are looking at this page:</p>
+<p><a href="https://crates.io/crates/stm32f1xx-hal">https://crates.io/crates/stm32f1xx-hal</a></p>
+<p>On the right hand side, there is a link to the <strong>Repository</strong> :</p>
+<p><a href="https://github.com/stm32-rs/stm32f1xx-hal">https://github.com/stm32-rs/stm32f1xx-hal</a></p>
+<p>Generally you will find the documentation of the crate and if this is a well created crate, the author will have also provided an examples directory. In our case the directory his found here:</p>
+<p><a href="https://github.com/stm32-rs/stm32f1xx-hal/tree/master/examples">https://github.com/stm32-rs/stm32f1xx-hal/tree/master/examples</a></p>
+<ul>
+<li>Take a look at the <code>blinky.rs</code> example</li>
+</ul>
+<p>We will come back to the code in a later part of this exercise, for now however, see if you can make sense of what is happening in the great lines. You will want to largely ignore the boiler plate code at the very beginning since, it is only there to accommodate the specific quirks of this specific MCU.</p>
+<h2 id="part-2-unsafe-rust-code"><a class="header" href="#part-2-unsafe-rust-code">Part 2: Unsafe Rust Code</a></h2>
+<h3 id="aims-1"><a class="header" href="#aims-1">Aims</a></h3>
+<p>We will first focus on understanding how an unsafe Rust application will typically look like.</p>
+<h3 id="background-1"><a class="header" href="#background-1">Background</a></h3>
+<p>In some circumstances a PAC or a HAL might not be publicly available to you. It could be that you are using either a very new or a very old MCU or simply that this MCU was created by your own company as an Application Specific Integrated Circuit  and is not intended to be sold as an off-the-shelf component. In any of these scenarios, you would have to create your own low level code from scratch. That first layer is based on unsafe Rust code.</p>
+<h3 id="actions-1"><a class="header" href="#actions-1">Actions</a></h3>
+<p>At this point you can ignore all of the <strong>[TODO X.X]</strong> messages found inside the code.</p>
+<h4 id="21-understanding-an-unsafe-rust-implementation"><a class="header" href="#21-understanding-an-unsafe-rust-implementation">2.1 Understanding an unsafe Rust implementation</a></h4>
+<p>For the sake of this exercise, we are going to start with some, somewhat, un-realistic assumptions. Let us assume therefore, that we are working on a project that will light up an LED after a predefined amount of time on the Blue-pill board. As is, this project is already written and working; However, it does not make use of a core HAL and/or PAC. In other words all accesses to the core components are done through unsafe <code>read_volatile()</code> and <code>write_volatile()</code> calls to memory mapped registers.</p>
+<ul>
+<li>Open the <code>src/main.rs</code> file</li>
+</ul>
+<p>Here’s a high-level description of the code structure, broken down into various code blocks:</p>
+<ol>
+<li>Module and Library Imports</li>
+</ol>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span>#![no_main]
+#![no_std]
+
+<span class="boring">fn main() {
+</span>use cortex_m_rt::entry;
+use panic_halt as _;
+use stm32f1xx_hal::prelude::*;
+<span class="boring">}</span></code></pre>
+<p><em>Note</em>: The <code>#![no_main]</code> and <code>#![no_std]</code> attributes indicate that this is a bare-metal application without the standard library and without the usual main entry point.</p>
+<p><em>Note</em>: The <code>cortex_m_rt</code> crate provides the <code>entry</code> attribute for the <code>main()</code> function. <code>panic_halt</code> is used for handling panics, and <code>stm32f1xx_hal::prelude::*</code> brings HAL prelude into scope. Strictly speaking, we are not using parts of the HAL explicitly inside the rest of the code. This declaration is only here to satisfy some dependency requirements imposed by the <code>cortex-m-rt</code> run-time crate. In fact, another way to do this would be to use the statement: <code>use stm32f1xx_hal as _;</code>.</p>
+<ol start="2">
+<li>Structure Definitions</li>
+</ol>
+<p><em>SysTick Structure</em></p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>#[repr(C)]
+pub struct SysTick {
+    pub csr: u32,
+    pub rvr: u32,
+    pub cvr: u32,
+    pub calib: u32,
+}
+<span class="boring">}</span></code></pre>
+<p><em>Note</em>: <code>SysTick</code> represents the memory layout of the internal system timer registers.</p>
+<p><em>Port Configuration Structure</em></p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>#[repr(C)]
+#[allow(non_snake_case)]
+struct PortConfiguration {
+    pub GPIOx_CRL: u32,
+    pub GPIOx_CRH: u32,
+    pub GPIOx_IDR: u32,
+    pub GPIOx_ODR: u32,
+    pub GPIOx_BSRR: u32,
+    pub GPIOx_BRR: u32,
+    pub GPIOx_LCKR: u32,
+}
+<span class="boring">}</span></code></pre>
+<p><em>Note</em>: <code>PortConfiguration</code> represents the memory layout of the GPIO port configuration registers.</p>
+<ol start="3">
+<li>Constant Definitions</li>
+</ol>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>const SYSTEM_TIMER_BASE_ADDRESS: u32 = 0xE000_E010;
+const SYSTICK_COUNT_FLAG: u32 = 1 &lt;&lt; 16;
+const PORT_C_BASE_ADDRESS: u32 = 0x4001_1000;
+const RCC_APB2ENR_ADDRESS: u32 = 0x4002_1000 + 0x18;
+<span class="boring">}</span></code></pre>
+<p><em>Note</em>: The constants define base addresses for SysTick, GPIO Port C, and RCC (clock control) registers, and a flag for the SysTick count.</p>
+<ol start="4">
+<li>Main Function</li>
+</ol>
+<p><em>Entry Point</em></p>
+<pre class="playground"><code class="language-rust">#[entry]
+fn main() -&gt; ! {</code></pre>
+<p><em>Note</em>: The <code>#[entry]</code> attribute marks the <code>main</code> function as the entry point for the application.</p>
+<p><em>SysTick Configuration</em></p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>    // Position the SysTick structure at the address of the systick timer
+    // by casting a constant address into a mutable reference to a SysTick struct
+    let systick = unsafe { &amp;mut *(SYSTEM_TIMER_BASE_ADDRESS as *mut SysTick) };
+
+    // Reload Value Register set to 0x00FFFFFF
+    // when timer starts or reaches 0, it automatically sets it back to this value
+    unsafe { core::ptr::write_volatile(&amp;mut systick.rvr, 0x00FFFFFF) };
+
+    // Timer Control and Status Register set so:
+    // - Timer uses processor clock
+    // - No exception is raised when value reaches zero
+    // - Counter is enabled
+    unsafe { core::ptr::write_volatile(&amp;mut systick.csr, 0b000000000000000_0_0000000000000_101) };
+<span class="boring">}</span></code></pre>
+<p><em>Note</em>: The following steps are required to initialise the system timer:</p>
+<ol>
+<li>
+<p>Maps the <code>SysTick</code> struct to the hardware registers.</p>
+</li>
+<li>
+<p>Sets the reload value.</p>
+</li>
+<li>
+<p>Configures the control and status register to enable the timer using the processor clock, without raising exceptions.</p>
+</li>
+</ol>
+<p><em>GPIO Configuration</em></p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>    // GPIO operations
+    let port_c_sfr = unsafe { &amp;mut *(PORT_C_BASE_ADDRESS as *mut PortConfiguration) };
+
+    // Enables IO port C clock, disable many others that are probably already disabled.
+    unsafe { core::ptr::write_volatile(RCC_APB2ENR_ADDRESS as *mut u32, 1 &lt;&lt; 4) };
+
+    // Port Configuration Register High for Port C:
+    // everything is floating input, except pin PC13 which is open drain output.
+    unsafe {
+        core::ptr::write_volatile(
+            &amp;mut port_c_sfr.GPIOx_CRH,
+            0b0100_0100_0110_0100_0100_0100_0100_0100,
+        )
+    };
+
+    // Turn the LED on
+    unsafe {
+        core::ptr::write_volatile(
+            &amp;mut port_c_sfr.GPIOx_ODR,
+            0b0000000000000000_0000000000000000,
+        )
+    };
+<span class="boring">}</span></code></pre>
+<p><em>Note</em>: The following steps are required for the GPIO initialisation:</p>
+<ol>
+<li>
+<p>Maps the <code>PortConfiguration</code> structure to the GPIO port C hardware registers.</p>
+</li>
+<li>
+<p>Enables the clock for GPIO port C.</p>
+</li>
+<li>
+<p>Configures GPIO port C high register to set all pins to floating input except PC13, which is set to open drain output.</p>
+</li>
+<li>
+<p>Sets the output data register to turn the LED on.</p>
+</li>
+</ol>
+<p><em>Main Loop</em></p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span> // Wait until the terminal count flag is raised
+ while unsafe { (core::ptr::read_volatile(&amp;mut systick.csr) &amp; SYSTICK_COUNT_FLAG) == 0 } {}
+
+ // Turn the LED off
+ unsafe {
+     core::ptr::write_volatile(
+         &amp;mut port_c_sfr.GPIOx_ODR,
+         0b0000000000000000_0010000000000000,
+     )
+ };
+
+ panic!();
+}
+<span class="boring">}</span></code></pre>
+<p><em>Note</em>: Main Loop’s execution steps:</p>
+<ol>
+<li>
+<p>Waits for the SysTick count flag to be raised.</p>
+</li>
+<li>
+<p>Turns the LED off.</p>
+</li>
+<li>
+<p>Enters a panic state, halting the program.</p>
+</li>
+</ol>
+<h4 id="22-executing-the-code-on-the-blue-pill"><a class="header" href="#22-executing-the-code-on-the-blue-pill">2.2 Executing the code on the blue-pill</a></h4>
+<p>Running a bare-metal program on a physical board is deeply satisfying for software engineers. Nevertheless, development boards have a few short-comings in the context of a training class.</p>
+<p>Besides the potential manufacturing faults, hardware boards have limited accessibility they generally require the use of both a separate debug adapter such as STLink or J-Link as well as interfacing software such as OpenOCD.</p>
+<p>Additionally, reading output or internal state messages requires supplementary hardware to communicate with your computer. Lastly, The board themselves have a limited set of capabilities. Typically an LED and a push button (if lucky).</p>
+<p>For this reason, in the context of a training class, using a virtual board provide a pragmatic solution to all of the previously listed limitation.</p>
+<p>For now, we will use an open-source application called <a href="https://github.com/lcgamboa/picsimlab">PICSimLab</a>. This program, simulates the behaviour of various boards and allows the user to customise input and output hardware peripherals such as sensors, buttons, displays, serial terminals and more.</p>
+<ul>
+<li>Save the all files that were modified and run the script: <code>./run_me.sh</code>. This script will compile the code, create a flash image file, load it onto the virtual board and finally, light up the LED after the programmed delay.</li>
+</ul>
+<p><em>Note</em>: You need to make sure at this point that the PicSimLab application isn’t waiting for a GDB connection. This mode of operation will be used when we will be looking at interactive debug. For now, check the bottom left of the application and see if you see the message “Running…” and “Debug: Off”.</p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/picsimlab_running.png" alt="picsimlab_running"><span class="img-wrapper"><img src="images/picsimlab_running.png" alt="picsimlab_running"></span></label></p>
+<p>If instead you see the message a different configuration such as: “Waiting for GDB…” and/or “Debug:1234” you will need to reconfigure QEMU in this manner:</p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/picsimlab_QEMU_options_no_GDB.png" alt="picsimlab_QEMU_options_no_GDB"><span class="img-wrapper"><img src="images/picsimlab_QEMU_options_no_GDB.png" alt="picsimlab_QEMU_options_no_GDB"></span></label></p>
+<p><strong>Blink and you’ll miss it!</strong></p>
+<p>Pay attention to the virtual board! At this point in time you should be able to see the top LED on the board starting lit up and then after a <strong>very short</strong> time, turning itself off.</p>
+<p>f<em>Note</em>: If the LED turns itself off too fast, it is because the virtual board is executing the code at a high speed. You can reduce this speed of execution by setting the Option: “Qemu CPU MIPS” to “Auto”. This option is located to the left of the blue-pill board’s image on the main window.</p>
+<p><em>Note</em>: The reset button on the board is not very reliable. To re-run your program simply close the application and execute the <code>./run_me.sh</code> script again.</p>
+<h2 id="part-3-creating-an-abstraction-layer"><a class="header" href="#part-3-creating-an-abstraction-layer">Part 3: Creating an abstraction layer</a></h2>
+<h3 id="aims-2"><a class="header" href="#aims-2">Aims</a></h3>
+<p>We will now modify this project such that we will provide a use a higher level of abstraction for the SysTick timer peripheral of the Arm Cortex-M micro-controller.</p>
+<h3 id="background-2"><a class="header" href="#background-2">Background</a></h3>
+<p>Ideally, we want to write safe Rust code. However as we have seen in the earlier parts of this exercise, memory mapped register accesses are intrinsically unsafe. A fair compromise is to develop an abstraction layer that performs these unsafe operations for the user and publicise a safe version of these access methods.
+Of course, extra care must me taken when creating such an abstraction since the code is only as safe as you can guarantee it to be. Nonetheless, this abstraction will allow other programmers to access hardware in a safe and convenient fashion.</p>
+<h3 id="actions-2"><a class="header" href="#actions-2">Actions</a></h3>
+<h4 id="31-creating-a-library-crate"><a class="header" href="#31-creating-a-library-crate">3.1 Creating a library crate</a></h4>
+<ul>
+<li>Create a <code>src/lib.rs</code> file to define the library and the <code>systick</code> module:</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>// src/lib.rs
+#![no_std]
+pub mod systick;
+<span class="boring">}</span></code></pre>
+<h4 id="32-crating-the-systick-module"><a class="header" href="#32-crating-the-systick-module">3.2 Crating the <code>systick</code> module</a></h4>
+<p>These actions relate to the the code sections entitled <strong>[TODO 3.2]</strong>.</p>
+<ul>
+<li>
+<p>Create the <code>src/systick.rs</code> file.</p>
+</li>
+<li>
+<p>Copy the following code inside the newly created file and using the original code found inside the <code>src/main.rs</code> file, <strong>complete the code</strong> to define the <code>SysTick</code> structure and its associated methods:</p>
+</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>// src/systick.rs
+use core::ptr::{read_volatile, write_volatile};
+
+// [TODO 3.2] Define the SysTick public struct
+
+impl SysTick {
+    // SysTick registers start at 0xE000_E010.
+    const SYSTEM_TIMER_BASE_ADDRESS: u32 = 0xE000_E010;
+
+    // Returns a mutable reference to the SysTick registers.
+    // We use an unsafe block to cast the base address to a mutable reference.
+    pub fn new() -&gt; &amp;'static mut SysTick {
+        unsafe { &amp;mut *(Self::SYSTEM_TIMER_BASE_ADDRESS as *mut Self) }
+    }
+
+    // Reads the current value of the SysTick counter.
+    pub fn get_current_value(&amp;self) -&gt; u32 {
+        unsafe { read_volatile(&amp;self.cvr) }
+    }
+
+    // Sets the reload value for the SysTick timer.
+    pub fn set_reload_value(&amp;mut self, value: u32) {
+		// [TODO 3.2] Load the value argument into the rvr register of the SysTick struct]
+    }
+
+    // Enables the SysTick timer with a specific configuration:
+    // - Uses the processor clock.
+    // - Disables the interrupt on reaching zero.
+    // - Starts the counter.
+    pub fn enable(&amp;mut self) {
+        // [TODO 3.2] Set the CSR to enable the timer with the processor clock and no exception
+    }
+
+    // Returns true if the terminal count is reached
+    pub fn terminal_count(&amp;self) -&gt; bool {
+        // [TODO 3.2] Read the count flag of the CSR and return `true` if it is set
+    }
+}
+<span class="boring">}</span></code></pre>
+<h4 id="33-modify-mainrs-file"><a class="header" href="#33-modify-mainrs-file">3.3 Modify <code>main.rs</code> File</a></h4>
+<p>These actions relate to the the code sections entitled <strong>[TODO 3.3]</strong>.</p>
+<ul>
+<li>Refactor <code>main.rs</code> to use the <code>SysTick</code> abstraction layer and reorganise the main loop:</li>
+</ul>
+<pre class="playground"><code class="language-rust">// src/main.rs
+
+#![no_main]
+#![no_std]
+
+use panic_halt as _;
+use cortex_m_rt::entry;
+use stm32f1xx_hal::prelude::*;
+
+// [TODO 3.3] Add the use clause to access the SysTick structure
+
+// [TODO 4.1] Add the stm32f1xx_hal::pac crate use clause
+
+// [TODO 4.2] Add the stm32f1xx_hal::serial::Config use clause
+
+// [TODO 4.2] Add the stm32f1xx_hal::serial::Serial use clause
+
+// [TODO 4.2] Add the core::fmt::Write use clause
+
+// [TODO 4.3] Add the stm32f1xx_hal::{i2c::{BlockingI2c, DutyCycle, Mode,} use clause
+
+// [TODO 4.3] Create a struct named Coeffs with the fields ac5, ac6, mc, md; All of type i16
+
+// [TODO 4.3] Add the address constants of the BMP180 sensor (see workbook)
+
+#[repr(C)]
+#[allow(non_snake_case)]
+struct PortConfiguration {
+   pub GPIOx_CRL: u32,
+   pub GPIOx_CRH: u32,
+   pub GPIOx_IDR: u32,
+   pub GPIOx_ODR: u32,
+   pub GPIOx_BSRR: u32,
+   pub GPIOx_BRR: u32,
+   pub GPIOx_LCKR: u32,
+}
+
+const SYSTEM_TIMER_BASE_ADDRESS: u32 = 0xE000_E010;
+const SYSTICK_COUNT_FLAG: u32 = 1 &lt;&lt; 16;
+const PORT_C_BASE_ADDRESS: u32 = 0x4001_1000;
+const RCC_APB2ENR_ADDRESS: u32 = 0x4002_1000 + 0x18;
+
+#[entry]
+fn main() -&gt; ! {
+
+    // [TODO 3.3] Create an instance of the SysTick type using the new() associated function
+
+
+    // [TODO 3.3] Set systick reload value to 0x00FFFFFF
+
+
+    // [TODO 3.3] Enable the systick timer
+
+
+    // GPIO operations
+
+    // [TODO 4.1] Get access to the device specific peripherals from the peripheral access crate
+
+    // [TODO 4.1] Acquire the GPIOC peripheral
+
+    // [TODO 4.1] Configure gpio C pin 13 as a push-pull output. The `crh` register is passed to the function
+    // in order to configure the port. For pins 0-7, crl should be passed instead.
+
+    // [TODO 4.2] Following the example code inside the  UART documentation (https://docs.rs/stm32f1xx-hal/latest/stm32f1xx_hal/serial/index.html), create the following variable:
+    // flash, rcc, clocks, afio, gpioa, pin_tx, pin_rx, serial
+
+    // [TODO 4.3] Using the same method used by the earlier GPIOC and GPIOA configurations, call the split() method
+    // on GPIOB in order to export it from the PAC level to the HAL level.
+
+    // [TODO 4.3] Acquire gpiob, PB6 and PB7 for I2C1, assigning them to scl and sda
+
+    // [TODO 4.3] Create an instance of the Coeffs struct called calib_coeffs with default values set to 0
+
+    // [TODO 4.3] Capture the I2C1 instance
+
+    // [TODO 4.3] Read Device ID as Sanity Check
+
+    // [TODO 4.3] Add and *complete* the following code (see workbook)
+
+    let port_c_sfr = unsafe { &amp;mut *(PORT_C_BASE_ADDRESS as *mut PortConfiguration) };
+
+    // Enables IO port C clock, disable many other that are probably already disabled.
+    unsafe { core::ptr::write_volatile(RCC_APB2ENR_ADDRESS as *mut u32, 1 &lt;&lt; 4) };
+
+    // Port Configuration Register High for Port C
+    // everything is floating input, except pin PC13 which is open drain output
+    unsafe {
+        core::ptr::write_volatile(
+            &amp;mut port_c_sfr.GPIOx_CRH,
+            0b0100_0100_0110_0100_0100_0100_0100_0100,
+        )
+    };
+
+    // loop {
+
+    // Turn the LED on
+    unsafe {
+        core::ptr::write_volatile(
+            &amp;mut port_c_sfr.GPIOx_ODR,
+            0b0000000000000000_0000000000000000,
+        )
+    };
+
+    // [TODO 4.2] Say hello using the writeln!() macro
+
+    // [TODO 4.3] Kick off Temperature Measurement by writing 0x2E in register 0xF4
+
+    // [TODO 3.3] Wait until the terminal count flag from the systick timer is raised
+
+
+    // Turn the LED off
+    unsafe {
+        core::ptr::write_volatile(
+            &amp;mut port_c_sfr.GPIOx_ODR,
+            0b0000000000000000_0010000000000000,
+        )
+    };
+    // [TODO 4.2] Say hello using the writeln!() macro
+
+    // [TODO 4.3] Kick off Temperature Measurement by writing 0x2E in register 0xF4
+
+    // }
+    panic!();
+}</code></pre>
+<ul>
+<li>Make doubly sure that you have removed the <code>SysTick</code> structure from <code>main.rs</code> before proceeding  since it should now reside inside the <code>systick.rs</code> file.</li>
+</ul>
+<h4 id="34-executing-the-code"><a class="header" href="#34-executing-the-code">3.4 Executing the code</a></h4>
+<ul>
+<li>Run a <code>cargo check</code> to check if there are any errors in the code</li>
+<li>Re-run the <code>./run_me.sh</code> command. This should yield the same outcome as the previous part of this exercise. In other words a wink!</li>
+</ul>
+<p>This demonstrates how an abstraction layer can be user created. This is generally intended to prevent the user from having to write unsafe code themselves. The same method could be used to create a peripheral abstraction for the GPIO and any of the other core or MCU peripherals.</p>
+<h2 id="part-4-using-an-existing-hal"><a class="header" href="#part-4-using-an-existing-hal">Part 4: Using an Existing HAL</a></h2>
+<h3 id="aims-3"><a class="header" href="#aims-3">Aims</a></h3>
+<p>We have seen that it is possible to avoid using unsafe code directly by creating our own abstraction. This is in fact what the SVD2rust program does in an automated fashion. This time however we want to push this abstraction one step up and use existing Hardware Abstraction Layer crates based on the <code>embedded_hal</code> crate.</p>
+<h3 id="background-3"><a class="header" href="#background-3">Background</a></h3>
+<p>Using a HAL has two main benefits namely standardisation and simplification of the code. Today, most modern embedded HAL crates follow a de-facto implementation defined as traits inside the embedded_hal crate. This crate simplifies the creation use and portability of driver code. Nevertheless, using HALs as a main disadvantage namely using someone-else’s code. This difficulty is compounded when the documentation is lacking. We will see that with a little curiosity and and an inquisitive nature we can go a long way.</p>
+<h3 id="actions-3"><a class="header" href="#actions-3">Actions</a></h3>
+<h4 id="41-replacing-the-unsafe-gpio-code-with-hal-based-code"><a class="header" href="#41-replacing-the-unsafe-gpio-code-with-hal-based-code">4.1 Replacing the unsafe GPIO code with HAL based code</a></h4>
+<p>These instructions relate to the <strong>[TODO 4.1]</strong> code sections inside the project files.</p>
+<ul>
+<li>
+<p>Add the <code>cortex-m</code> crate to the list of dependencies inside <code>cargo.toml</code></p>
+</li>
+<li>
+<p>Add the <code>stm32f1xx_hal::pac</code> crate use clause to the <code>src/main.rs</code></p>
+</li>
+<li>
+<p>Remove all of the previous GPIO related code</p>
+</li>
+</ul>
+<p>We now need to capture the STM32f1xx device peripherals from the SVD2Rust generated PAC safely in your application.</p>
+<p>The PAC uses a singleton pattern to ensure exclusive access to device peripherals. The <code>take()</code> method returns an <code>Option</code>—yielding <code>Some</code> on the first call and <code>None</code> on any subsequent call. This guarantees that only one instance exists, promoting safe, controlled access. For more details, see the <a href="https://docs.rs/svd2rust/latest/svd2rust/#peripheral-api">SVD2Rust documentation</a>.</p>
+<ul>
+<li>In your <code>main()</code> function, insert the following code:</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>let dp = pac::Peripherals::take().unwrap();
+<span class="boring">}</span></code></pre>
+<p>The peripheral used for the LED is GPIOC pin 13. As a reult, we will now need to configure the pin 13 as a push-pull output. Before we can proceed, we will need to take a look at the HAL’s documentation for the GPIO found here <a href="https://docs.rs/stm32f1xx-hal/latest/stm32f1xx_hal/gpio/index.html">STM32f1xx GPIO documentation</a>.</p>
+<p>The first point to notice is the requirement for the use of the <code>split()</code> method. This strange method is used to export the pins defined inside the underlaying PAC into a representation used inside the HAL. This provides a structure with two control registers (<code>crl</code> and <code>crh</code>) used to access bundles (high/low) of pins.</p>
+<p>In our current application, the pin 13 of GPIOC is contained within the <code>crh</code> (high) bundle.</p>
+<p>The second point of note is related to the conversion function applied to the pin to configure it into a push-pull output. Looking at the <a href="https://docs.rs/stm32f1xx-hal/latest/stm32f1xx_hal/gpio/gpioa/type.PA13.html">pin 13 documentation</a> we can find a method called <code>into_push_pull_output()</code> that will do exactly what we need.</p>
+<ul>
+<li>Add the following code to configure pin 13:</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>let mut gpioc = dp.GPIOC.split();
+let mut led = gpioc.pc13.into_push_pull_output(&amp;mut gpioc.crh);
+<span class="boring">}</span></code></pre>
+<p>If we take a look at the <a href="https://docs.rs/stm32f1xx-hal/latest/stm32f1xx_hal/gpio/struct.Pin.html">Pin type documentation</a>, we can see that it implements the <code>OutputPin</code> trait. This trait, is a standard trait from the  <a href="https://docs.rs/embedded-hal/latest/embedded_hal/digital/trait.OutputPin.html">embedded-hal crate</a>. Inside this trait we find the definitions for <code>set_high()</code>, <code>ste_low()</code>, <code>set_state()</code> methods.</p>
+<ul>
+<li>
+<p>With this in mind, inside the <code>main()</code> function create the code to provide a blinky functionality, first setting the LED high (<code>set_high()</code>), then wait, then low (<code>set_low()</code>), then wait again all of this encapsulated inside an infinite loop.</p>
+</li>
+<li>
+<p>Execute a <code>cargo check</code> to see if your code is correct, if so, e  xecute the <code>./run_me</code> script to see if your code runs as expected.</p>
+</li>
+</ul>
+<h3 id="only-if-you-have-time"><a class="header" href="#only-if-you-have-time">Only if you have time</a></h3>
+<h4 id="42-using-the-uart-hal"><a class="header" href="#42-using-the-uart-hal">4.2 Using the UART HAL</a></h4>
+<p>These instructions relate to the <strong>[TODO 4.2]</strong> code sections inside the project files.</p>
+<p>There are multiple ways to output messages from a bare-metal application. One of the historically popular amongst those, is to use a UART and a serial terminal. we will now attempt to use the USART1 peripheral inside the <code>stm32f1xx_hal</code> crate to output simple messages.</p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/blue_pill.png" alt="blue_pill"><span class="img-wrapper"><img src="images/blue_pill.png" alt="blue_pill"></span></label></p>
+<ul>
+<li>Inside the <code>src/main.rs</code> file, add the required use clauses for the:
+<ul>
+<li>stm32f1xx_hal::serial::Config</li>
+<li>stm32f1xx_hal::serial::Serial</li>
+<li>core::fmt::Write</li>
+</ul>
+</li>
+</ul>
+<p>Looking at the <a href="https://docs.rs/stm32f1xx-hal/0.10.0/stm32f1xx_hal/">crate’s documentation</a> we can get a fair idea of the steps required to create a UART instance in our own code.</p>
+<ul>
+<li>
+<p>Following the example code inside the <a href="https://docs.rs/stm32f1xx-hal/0.10.0/stm32f1xx_hal/serial/">UART documentation</a>, create the following variable:</p>
+<ul>
+<li>flash</li>
+<li>rcc</li>
+<li>clocks</li>
+<li>afio</li>
+<li>gpioa</li>
+<li>pin_tx</li>
+<li>pin_rx</li>
+<li>serial <strong>&lt;- Pay attention to the notes bellow</strong>!</li>
+</ul>
+<p><strong>Important information</strong>: The word length used inside the UART example is set to 9 (<code>.wordlength_9bits()</code>) . In our case however, it <strong>must be set</strong> to 8 (<code>.wordlength_8bits()</code>).</p>
+<p><strong>Important information</strong>: Besides the listed variables’ definition, <strong>Do not</strong> use the remaining part of the example code.</p>
+<p>You can see in the provided example how some components are created from the <code>split()</code>, <code>constraint()</code> and <code>freeze()</code> methods. These methods are HAL specific but for clarity they are explained bellow:</p>
+</li>
+<li>
+<p><strong>split():</strong></p>
+<ul>
+<li>Breaks a combined peripheral (e.g., a GPIO port) from the PAC, into its individual pins or components accessible by the HAL code as structures. It allows you to configure and manage each pin separately, ensuring that each one is owned and used safely.</li>
+</ul>
+</li>
+<li>
+<p><strong>constrain():</strong></p>
+<ul>
+<li>Subset of the <code>split()</code> method, Transforms raw PAC peripheral registers (e.g., FLASH, RCC, AFIO) into safe, high-level HAL abstractions whilst restricting their use at the HAL level. This enforces Rust’s safety model by preventing unsafe, concurrent access.</li>
+</ul>
+</li>
+<li>
+<p><strong>freeze():</strong></p>
+<ul>
+<li>Finalises the clock configuration set up via the RCC abstraction. Freezing locks in the clock settings for the MCU, ensuring stable and predictable operation.</li>
+</ul>
+</li>
+</ul>
+<p>At this point, you should have all of what you need to send messages with your newly created UART object. We will however use the <code>writeln!()</code> macro to do so. This macro is similar to the <code>println!()</code> in its uses however, it redirects the Strings onto the serial terminal. Note that the <code>writeln!()</code> macro returns an <code>Option</code> type. As a consequence, you should append the method <code>unwrap()</code> to it.</p>
+<ul>
+<li>Write a hello message after the LED being set high</li>
+<li>Write as goodbye message after the LED being set low</li>
+<li>Check your code with <code>cargo check</code> and execute the command <code>./run_me.sh</code></li>
+</ul>
+<p>This will stat the virtual board as before however this time we will need to display the UART output. To do this, select the menu: <code>Modules-&gt;Spare Parts</code></p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/spare_parts.png" alt="spare_parts"><span class="img-wrapper"><img src="images/spare_parts.png" alt="spare_parts"></span></label></p>
+<h4 id="43-having-some-fun-with-i²c"><a class="header" href="#43-having-some-fun-with-i²c">4.3 Having some fun with I²C</a></h4>
+<p>We will now want to add some functionality to the exiting program such that when we light up the LED, we also take a sample of the temperature value provided by an I²C sensor. When the LED is turned off we will print that calculated temperature value on the serial terminal using the previously configured UART1.</p>
+<p>Navigate to the code sections inside the <code>main.rs</code> file marked as <strong>[TODO 4.3]</strong> and compete the following the subsequent (in order of appearance in the code) guidelines:</p>
+<ul>
+<li>
+<p>Add the <code>stm32f1xx_hal::i2c::{BlockingI2c, DutyCycle, Mode}</code> use clause</p>
+</li>
+<li>
+<p>Create a structure named <code>Coeffs</code>, representing the I²C sensor with the fields <code>ac5</code>, <code>ac6</code>, <code>mc</code>, <code>md</code> all of type <code>i16</code></p>
+</li>
+<li>
+<p>Add the address constants of the BMP180 sensor as follows:</p>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>const BMP180_ADDR: u8 = 0x77;
+const REG_ID_ADDR: u8 = 0xD0;
+const AC5_MSB_ADDR: u8 = 0xB2;
+const AC6_MSB_ADDR: u8 = 0xB4;
+const MC_MSB_ADDR: u8 = 0xBC;
+const MD_MSB_ADDR: u8 = 0xBE;
+const CTRL_MEAS_ADDR: u8 = 0xF4;
+const MEAS_OUT_LSB_ADDR: u8 = 0xF7;
+const MEAS_OUT_MSB_ADDR: u8 = 0xF6;
+<span class="boring">}</span></code></pre>
+</li>
+</ul>
+<p>We are now moving the the <code>main()</code> function part of the code.</p>
+<ul>
+<li>Using the same method used previously for the <code>GPIOC</code> and <code>GPIOA</code>configurations, call the <code>split()</code> method on <code>GPIOB</code> in order to export this <code>Peripheral</code> structure from the PAC level into a HAL level <code>Parts</code> structure</li>
+</ul>
+<p><em>Note</em>: The created mutable variable should be called: <code>gpiob</code></p>
+<ul>
+<li>Acquire <code>gpiob</code>, <code>pb6</code> and <code>pb7</code> pins assigning them to the <code>scl</code> and <code>sda</code> variables respectively, as described here:</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>let scl = gpiob.pb6.into_alternate_open_drain(&amp;mut gpiob.crl);
+let sda = gpiob.pb7.into_alternate_open_drain(&amp;mut gpiob.crl);
+<span class="boring">}</span></code></pre>
+<p><em>Note</em>: As seen in the diagram bellow, the I²C1 device has its clock and data signals exported onto PB6 and PB7 pins. Both are set as open drain pins according to the data ook.</p>
+<p><label class="checkbox-label"><input class="checkbox-img" type="checkbox"><img src="images/blue_pill.png" alt="blue_pill"><span class="img-wrapper"><img src="images/blue_pill.png" alt="blue_pill"></span></label></p>
+<ul>
+<li>
+<p>Create an instance of the <code>Coeffs</code> structure called <code>calib_coeffs</code> with default values set to <code>0</code>. This structure will be use later on in the code to retrieve the content of the I²C temperature sensor</p>
+</li>
+<li>
+<p>Capture the I²C1 instance with the following mutable variable’s definition:</p>
+</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>let mut i2c = BlockingI2c::i2c1(
+    dp.I2C1,
+    (scl, sda),
+    &amp;mut afio.mapr,
+    Mode::Fast {
+        frequency: 400.kHz(),
+        duty_cycle: DutyCycle::Ratio16to9,
+   },
+   clocks,
+   1000,
+   10,
+   1000,
+   1000,
+);
+<span class="boring">}</span></code></pre>
+<p><em>Note</em>: In the context of this training class, you are not expected to know all of the intricate details of this, or that individual peripheral. For this reason we provide you the configuration code for this specific I²C device. If you are curious, you can have a look at the <a href="https://docs.rs/stm32f1xx-hal/0.10.0/stm32f1xx_hal/i2c/blocking/struct.BlockingI2c.html">documentation</a> for the <code>i2c1</code> associated functions.</p>
+<p>Now that we have a basic setup for an I²C interface we can write a simple piece of code to scan the bus and find-out devices currently on it. A common way to scan an I²C bus in embedded Rust is to iterate over the valid I²C address range and attempt a transaction (usually a write of a dummy payload) to each address. If the transaction succeeds (i.e. returns <code>Ok</code>), it indicates that a device is present at that address; if it fails (returns an error), no device responded.</p>
+<ul>
+<li>Add this code after the i2c variable declaration in your code:</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>writeln!(serial, "Starting I2C Scan").unwrap();
+
+// I2C addresses are tipically 7 bits long, 0..127
+for address in 0..=127 {
+    match i2c.write(address, &amp;[1]) {
+        Ok(_) =&gt; {
+           write!(serial, "Found device at address {:#04X?}\n", address).unwrap();
+        }
+        Err(_) =&gt; {}
+    }
+}
+<span class="boring">}</span></code></pre>
+<p>We will now need to access the content of the BMP180 device such that we can eventually be able to calculate the the current temperature. We will start with a quick sanity check.</p>
+<ul>
+<li>Read Device ID as Sanity Check with the following code:</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>let mut rx_buffer: [u8; 2] = [0; 2];
+
+i2c.write_read(BMP180_ADDR, &amp;[REG_ID_ADDR], &amp;mut rx_buffer).unwrap();
+
+if rx_buffer[0] == 0x55 {
+    writeln!(serial, "Device ID is {}\r", rx_buffer[0]).unwrap();
+} else {
+    writeln!(serial, "Device ID Cannot be Detected\r").unwrap();
+}
+<span class="boring">}</span></code></pre>
+<p><em>Note</em>: The BMP180 I²C sensor has the Device ID: 0x55.</p>
+<ul>
+<li>Add and <strong>complete</strong> the following code:</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>// Read Calibration Coefficients
+let mut rx_word: i16;
+
+// Read AC5
+i2c.write_read(BMP180_ADDR, &amp;[AC5_MSB_ADDR], &amp;mut rx_buffer).unwrap();
+rx_word = ((rx_buffer[0] as i16) &lt;&lt; 8) | rx_buffer[1] as i16;
+writeln!(serial, "AC5 = {} \r", rx_word).unwrap();
+calib_coeffs.ac5 = rx_word;
+
+// Read AC6
+i2c.write_read(BMP180_ADDR, &amp;[AC6_MSB_ADDR], &amp;mut rx_buffer).unwrap();
+rx_word = ((rx_buffer[0] as i16) &lt;&lt; 8) | rx_buffer[1] as i16;
+writeln!(serial, "AC6 = {} \r", rx_word).unwrap();
+calib_coeffs.ac6 = rx_word;
+
+// [TODO 4.3] Read the MC value from the I2C device and assign
+// the value to the mc field of the calib_coeffs variable
+
+// [TODO 4.3] Read the MD value from the I2C device and assign
+// the value to the md field of the calib_coeffs variable
+<span class="boring">}</span></code></pre>
+<p>For this last step, we will take a look at the main program’s loop. We will start with a temperature reading request, followed by two measurement readings. The first reading will be for the most significant byte (MSB) and then the least significant byte (LSB). Lastly, we will apply a calculation provided by the sensor’s documentation in order to get the final temperature value.</p>
+<ul>
+<li>After the LED being lit up, kick off Temperature Measurement by writing <code>0x2E</code> in register <code>MEAS</code> at the address:<code>CTRL_MEAS_ADDR</code> using the following code:</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>i2c.write(BMP180_ADDR, &amp;[CTRL_MEAS_ADDR, 0x2E]).unwrap();
+<span class="boring">}</span></code></pre>
+<ul>
+<li>After the LED has been turned off, perform the MSB and LSB read operations by adding and <strong>completing</strong> this code:</li>
+</ul>
+<pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>// Read Measurement MSB for the MSB part of the data
+i2c.write(BMP180_ADDR, &amp;[MEAS_OUT_MSB_ADDR]).unwrap();
+i2c.read(BMP180_ADDR, &amp;mut rx_buffer).unwrap();
+rx_word = (rx_buffer[0] as i16) &lt;&lt; 8;
+
+// [TODO 4.3] Read Measurement for the LSB part of the data at the MEAS_OUT_LSB_ADDR address
+
+
+rx_word |= rx_buffer[0] as i16;
+
+// Calculate Temperature According to Datasheet Formulas
+let x1 = (rx_word as i32 - calib_coeffs.ac6 as i32) * (calib_coeffs.ac5 as i32) &gt;&gt; 15;
+let x2 = ((calib_coeffs.mc as i32) &lt;&lt; 11) / (x1 + calib_coeffs.md as i32);
+let b5 = x1 + x2;
+let t = ((b5 + 8) &gt;&gt; 4) / 10;
+
+// Print Temperature Value
+writeln!(serial, "Temperature = {:} \r", t).unwrap();
+<span class="boring">}</span></code></pre>
+<ul>
+<li>Run a <code>cargo check</code> to find any syntax error and then execute the <code>./run_me.sh</code> script to see the execution of your newly improved program</li>
+</ul>
+<p>You should now have a program that uses your own abstraction for the SysTick timer and uses predefined HALs for accessing the UART, GPIOs and the I²C components.  This concludes this exercise on embedded software development using various abstraction layers.</p>
+
+                        </div>
+                        <div class="sidetoc">
+                            <nav class="pagetoc"></nav>
+                        </div>
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="02_project-configuration-and-hardware-platforms.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="04_debugging-rust-code.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="02_project-configuration-and-hardware-platforms.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="04_debugging-rust-code.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+        <!-- Livereload script (if served using the cli tool) -->
+        <script>
+            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
+            const socket = new WebSocket(wsAddress);
+            socket.onmessage = function (event) {
+                if (event.data === "reload") {
+                    socket.close();
+                    location.reload();
+                }
+            };
+
+            window.onbeforeunload = function() {
+                socket.close();
+            }
+        </script>
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/pagetoc-336e7394.js"></script>
+
+
+
+    </div>
+    </body>
+</html>
